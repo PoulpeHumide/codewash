@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 
 // Modules
 import GlobalStyles from './components/ui/GlobalStyles';
@@ -143,38 +143,41 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         playClick();
     };
 
-    const generateChallenge = (type, diff) => {
-        // Math: Use difficulty-based problem generation
-        if (type === 'math') {
-            return generateMathProblem(diff, random);
-        }
-        // Patterns: Simon Says - no challenge data needed, handled in SkillCard
-        if (type === 'patterns') {
-            return { type: 'patterns', question: 'Simon Says!', answer: 'WIN' };
-        }
-        // Reading: Use difficulty-based word selection
-        if (type === 'reading') {
-            const word = getReadingWord(diff, random);
-            return { type, question: word, answer: word };
-        }
-        // Writing: Use difficulty-based word selection from comprehensive index
-        if (type === 'writing') {
-            const wordData = getWordForDifficulty(diff, random);
-            // Use displayName in uppercase for the answer (handles multi-word items with spaces)
-            const answer = wordData.displayName.toUpperCase();
-            return {
-                type,
-                question: 'Spell it!',
-                answer,
-                images: [wordData.image],
-                displayName: wordData.displayName,
-            };
-        }
-        // Memory: No specific challenge data, handled in SkillCard
-        if (type === 'memory') return { type: 'memory', question: 'Find Pairs!', answer: 'WIN' };
-        // Cleaning: Manual task
-        return { type: 'manual', question: 'Task Complete?', answer: 'yes' };
-    };
+    const generateChallenge = useCallback(
+        (type, diff) => {
+            // Math: Use difficulty-based problem generation
+            if (type === 'math') {
+                return generateMathProblem(diff, random);
+            }
+            // Patterns: Simon Says - no challenge data needed, handled in SkillCard
+            if (type === 'patterns') {
+                return { type: 'patterns', question: 'Simon Says!', answer: 'WIN' };
+            }
+            // Reading: Use difficulty-based word selection
+            if (type === 'reading') {
+                const word = getReadingWord(diff, random);
+                return { type, question: word, answer: word };
+            }
+            // Writing: Use difficulty-based word selection from comprehensive index
+            if (type === 'writing') {
+                const wordData = getWordForDifficulty(diff, random);
+                // Use displayName in uppercase for the answer (handles multi-word items with spaces)
+                const answer = wordData.displayName.toUpperCase();
+                return {
+                    type,
+                    question: 'Spell it!',
+                    answer,
+                    images: [wordData.image],
+                    displayName: wordData.displayName,
+                };
+            }
+            // Memory: No specific challenge data, handled in SkillCard
+            if (type === 'memory') return { type: 'memory', question: 'Find Pairs!', answer: 'WIN' };
+            // Cleaning: Manual task
+            return { type: 'manual', question: 'Task Complete?', answer: 'yes' };
+        },
+        [random],
+    );
 
     // Regenerate challenge when difficulty or level changes during active battle
     // This fixes the issue where challenges use stale difficulty after leveling up
@@ -238,23 +241,34 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
     handleSuccessHitRef.current = handleSuccessHit;
     setSpokenTextRef.current = speech.setSpokenText;
     const { isListening, spokenText, startVoiceListener, stopVoiceRecognition, toggleMicListener } = speech;
+    const startVoiceListenerRef = useRef(startVoiceListener);
+    const stopVoiceRecognitionRef = useRef(stopVoiceRecognition);
+    const toggleMicListenerRef = useRef(toggleMicListener);
+    startVoiceListenerRef.current = startVoiceListener;
+    stopVoiceRecognitionRef.current = stopVoiceRecognition;
+    toggleMicListenerRef.current = toggleMicListener;
+    const handleSuccessHitStable = useCallback((...args) => handleSuccessHitRef.current(...args), []);
+    const toggleMicListenerStable = useCallback((...args) => toggleMicListenerRef.current(...args), []);
 
     // Helper function to set difficulty for a specific skill
-    const setSkillDifficulty = (skillId, newDiff) => {
-        setSkills((prev) => {
-            const current = prev[skillId];
-            const newMobMaxHealth = calculateMobHealth(newDiff);
-            return {
-                ...prev,
-                [skillId]: {
-                    ...current,
-                    difficulty: newDiff,
-                    mobHealth: newMobMaxHealth,
-                    mobMaxHealth: newMobMaxHealth,
-                },
-            };
-        });
-    };
+    const setSkillDifficulty = useCallback(
+        (skillId, newDiff) => {
+            setSkills((prev) => {
+                const current = prev[skillId];
+                const newMobMaxHealth = calculateMobHealth(newDiff);
+                return {
+                    ...prev,
+                    [skillId]: {
+                        ...current,
+                        difficulty: newDiff,
+                        mobHealth: newMobMaxHealth,
+                        mobMaxHealth: newMobMaxHealth,
+                    },
+                };
+            });
+        },
+        [setSkills],
+    );
 
     // Wrapper for setActiveTheme to track theme changes
     const { handleThemeChange, handleBorderChange, handlePhantomLevelAward } = createGameActions({
@@ -270,36 +284,39 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         scheduleTimeout,
     });
 
-    const startBattle = (id) => {
-        const skill = SKILL_DATA.find((s) => s.id === id);
-        setBattlingSkillId(id);
-        // Use the skill's current difficulty setting
-        const currentDiff = skills[id].difficulty || 1;
-        const playerLevel = skills[id].level;
+    const startBattle = useCallback(
+        (id) => {
+            const skill = SKILL_DATA.find((s) => s.id === id);
+            setBattlingSkillId(id);
+            // Use the skill's current difficulty setting
+            const currentDiff = skills[id].difficulty || 1;
+            const playerLevel = skills[id].level;
 
-        // For miniboss encounters, use difficulty+1 for content (capped at 7)
-        const encounterType = getEncounterType(playerLevel);
-        const challengeDiff = encounterType === 'miniboss' ? Math.min(7, currentDiff + 1) : currentDiff;
+            // For miniboss encounters, use difficulty+1 for content (capped at 7)
+            const encounterType = getEncounterType(playerLevel);
+            const challengeDiff = encounterType === 'miniboss' ? Math.min(7, currentDiff + 1) : currentDiff;
 
-        // Store the battle's challenge difficulty so it remains consistent throughout the battle
-        setBattleDifficulty(challengeDiff);
+            // Store the battle's challenge difficulty so it remains consistent throughout the battle
+            setBattleDifficulty(challengeDiff);
 
-        setChallengeData(generateChallenge(skill.challengeType, challengeDiff));
-        playClick();
-        startBGM(); // Start BGM on first battle (user interaction)
-        if (skill.challengeType === 'reading' && isSpeechRecognitionSupported(globalThis.window || globalThis)) {
-            startVoiceListener(id);
-        }
-    };
+            setChallengeData(generateChallenge(skill.challengeType, challengeDiff));
+            playClick();
+            startBGM(); // Start BGM on first battle (user interaction)
+            if (skill.challengeType === 'reading' && isSpeechRecognitionSupported(globalThis.window || globalThis)) {
+                startVoiceListenerRef.current(id);
+            }
+        },
+        [skills, generateChallenge, startBGM],
+    );
 
-    const endBattle = () => {
+    const endBattle = useCallback(() => {
         console.log('[Battle] Ending battle, cleaning up speech recognition');
         setBattlingSkillId(null);
         setBattleDifficulty(null);
         setChallengeData(null);
-        stopVoiceRecognition();
+        stopVoiceRecognitionRef.current();
         playClick();
-    };
+    }, []);
 
     const dismissLootBox = useCallback(() => setLootBox(null), []);
     const dismissAchievementToast = useCallback(() => setAchievementToast(null), []);
@@ -323,7 +340,7 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []); // Run once on mount, guarded by loginTrackedRef
 
-    const getVisibleItems = () => {
+    const visibleItems = useMemo(() => {
         const items = [];
         // Generate 7 items: 5 visible cards (offsets -2 to +2) + 2 hidden positions (±3) for smooth entry/exit animation
         for (let i = -3; i <= 3; i++) {
@@ -333,35 +350,42 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
             items.push({ ...SKILL_DATA[dataIndex], offset: i, key: idx });
         }
         return items;
-    };
+    }, [selectedIndex]);
+    const getVisibleItems = useCallback(() => visibleItems, [visibleItems]);
     const currentThemeData = THEME_CONFIG[activeTheme] || THEME_CONFIG.minecraft;
     const containerStyle = { ...currentThemeData.style, fontFamily: '"VT323", monospace' };
 
     // Drag handlers for carousel navigation
-    const handleDragStart = (clientX) => {
-        if (battlingSkillId) return;
-        setIsDragging(true);
-        setDragStartX(clientX);
-    };
-    const handleDragMove = (clientX) => {
-        if (!isDragging || battlingSkillId) return;
-        const diff = dragStartX - clientX;
-        if (Math.abs(diff) >= 100) {
-            if (diff > 0) {
-                setSelectedIndex((p) => p + 1);
-                playActionCardRight();
-            } else {
-                setSelectedIndex((p) => p - 1);
-                playActionCardLeft();
+    const handleDragStart = useCallback(
+        (clientX) => {
+            if (battlingSkillId) return;
+            setIsDragging(true);
+            setDragStartX(clientX);
+        },
+        [battlingSkillId],
+    );
+    const handleDragMove = useCallback(
+        (clientX) => {
+            if (!isDragging || battlingSkillId) return;
+            const diff = dragStartX - clientX;
+            if (Math.abs(diff) >= 100) {
+                if (diff > 0) {
+                    setSelectedIndex((p) => p + 1);
+                    playActionCardRight();
+                } else {
+                    setSelectedIndex((p) => p - 1);
+                    playActionCardLeft();
+                }
+                setIsDragging(false);
             }
-            setIsDragging(false);
-        }
-    };
-    const handleDragEnd = () => {
+        },
+        [isDragging, battlingSkillId, dragStartX],
+    );
+    const handleDragEnd = useCallback(() => {
         setIsDragging(false);
-    };
+    }, []);
     // Helper to get the aura for the current mob encounter
-    const getAuraForSkill = (skillConfig, userSkill) => {
+    const getAuraForSkill = useCallback((skillConfig, userSkill) => {
         // Memory and Cleaning don't use auras
         if (skillConfig.id === 'memory' || skillConfig.id === 'cleaning') {
             return null;
@@ -386,7 +410,7 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         };
 
         return combatSkillAuras[skillConfig.id] || null;
-    };
+    }, []);
 
     const gameState = {
         playerHealth,
@@ -441,8 +465,8 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         spokenText,
         damageNumbers,
         startBattle,
-        handleSuccessHit,
-        toggleMicListener,
+        handleSuccessHit: handleSuccessHitStable,
+        toggleMicListener: toggleMicListenerStable,
         setSkillDifficulty,
         bossHealing,
         lootBox,
@@ -466,7 +490,30 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
             <div className="absolute inset-0 bg-black/30 pointer-events-none z-0"></div>
             <GameStateProvider value={gameState}>
                 <GameChrome />
-                <SkillCarousel />
+                <SkillCarousel
+                    currentThemeData={currentThemeData}
+                    setSelectedIndex={setSelectedIndex}
+                    isDragging={isDragging}
+                    battlingSkillId={battlingSkillId}
+                    handleDragStart={handleDragStart}
+                    handleDragMove={handleDragMove}
+                    handleDragEnd={handleDragEnd}
+                    getVisibleItems={getVisibleItems}
+                    skills={skills}
+                    getAuraForSkill={getAuraForSkill}
+                    challengeData={challengeData}
+                    isListening={isListening}
+                    spokenText={spokenText}
+                    damageNumbers={damageNumbers}
+                    startBattle={startBattle}
+                    endBattle={endBattle}
+                    handleSuccessHit={handleSuccessHitStable}
+                    toggleMicListener={toggleMicListenerStable}
+                    setSkillDifficulty={setSkillDifficulty}
+                    selectedBorder={selectedBorder}
+                    borderColor={borderColor}
+                    bossHealing={bossHealing}
+                />
                 <GameOverlays />
             </GameStateProvider>
         </div>

@@ -97,7 +97,7 @@ const CosmeticsDrawer = ({
 
     return (
         <div
-            className={`fixed h-full w-[85%] md:w-[60%] bg-[#0f172a]/95 backdrop-blur-xl z-50 border-r-4 border-slate-700 shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
+            className={`fixed h-full w-[85%] md:w-[60%] bg-[#0f172a]/95 backdrop-blur-xl z-50 border-r-4 border-slate-700 shadow-2xl transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? 'translate-x-0 animate-panel-enter-left' : '-translate-x-full'}`}
             style={{ top: 0, left: 0 }}
         >
             <div className="p-6 h-full flex flex-col justify-start gap-6 overflow-y-auto scrollbar-hide text-slate-200 font-sans">
@@ -121,7 +121,7 @@ const CosmeticsDrawer = ({
                                 key={theme.id}
                                 onClick={() => setActiveTheme(theme.id)}
                                 disabled={activeTheme === theme.id}
-                                className={`h-24 rounded-lg border-2 overflow-hidden relative transition-all duration-300 shadow-lg group ${
+                                className={`h-24 rounded-lg border-2 overflow-hidden relative transition-[transform,opacity] duration-200 ease-out shadow-lg group ${
                                     activeTheme === theme.id
                                         ? 'border-yellow-400 ring-2 ring-yellow-400/20 opacity-100 cursor-default'
                                         : 'border-slate-600 hover:scale-105 hover:border-white opacity-60 hover:opacity-100'

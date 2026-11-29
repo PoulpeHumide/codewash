@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Lock } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import AchievementCard from './AchievementCard';
@@ -8,27 +8,25 @@ import { isAchievementUnlocked } from '../../utils/achievementUtils';
 import { calculateXPToLevel } from '../../utils/gameUtils';
 
 const MenuDrawer = ({ isOpen, skills, stats }) => {
-    const totalLevels = Object.values(skills).reduce((acc, s) => acc + s.level, 0);
-
-    // Calculate total badges earned
-    const totalBadges = Object.values(skills).reduce((acc, skill) => {
-        let count = BADGE_TIERS.filter((tier) => skill.level >= tier.level).length;
-        if (skill.level >= 180) {
-            const legendaryCount = Math.floor((skill.level - 160) / 20);
-            count += legendaryCount;
-        }
-        return acc + count;
-    }, 0);
-
-    // Count unlocked achievements
-    const unlockedAchievements = Object.keys(ACHIEVEMENTS).filter((id) =>
-        isAchievementUnlocked(id, stats, skills),
-    ).length;
+    const totalLevels = useMemo(() => Object.values(skills).reduce((acc, skill) => acc + skill.level, 0), [skills]);
+    const totalBadges = useMemo(
+        () =>
+            Object.values(skills).reduce((acc, skill) => {
+                const tierCount = BADGE_TIERS.filter((tier) => skill.level >= tier.level).length;
+                const legendaryCount = skill.level >= 180 ? Math.floor((skill.level - 160) / 20) : 0;
+                return acc + tierCount + legendaryCount;
+            }, 0),
+        [skills],
+    );
+    const unlockedAchievements = useMemo(
+        () => Object.keys(ACHIEVEMENTS).filter((id) => isAchievementUnlocked(id, stats, skills)).length,
+        [stats, skills],
+    );
     const totalAchievements = Object.keys(ACHIEVEMENTS).length;
 
     return (
         <div
-            className={`fixed h-full w-[75%] md:w-[60%] bg-[#1a1a1a]/95 backdrop-blur-md z-50 border-l-4 border-stone-600 shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+            className={`fixed h-full w-[75%] md:w-[60%] bg-[#1a1a1a]/95 backdrop-blur-md z-50 border-l-4 border-stone-600 shadow-2xl transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? 'translate-x-0 animate-panel-enter-right' : 'translate-x-full'}`}
             style={{ top: 0, right: 0 }}
         >
             <div className="p-6 h-full flex flex-col">
@@ -88,8 +86,8 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
                                             </div>
                                             <div className="w-full h-3 bg-stone-900 rounded-full border border-stone-600 relative overflow-hidden">
                                                 <div
-                                                    className="h-full bg-gradient-to-r from-green-600 to-green-400 transition-all duration-500"
-                                                    style={{ width: `${xpPercent}%` }}
+                                                    className="absolute inset-y-0 left-0 h-full w-full origin-left bg-gradient-to-r from-green-600 to-green-400 transition-transform duration-[250ms] ease-out"
+                                                    style={{ transform: `scaleX(${xpPercent / 100})` }}
                                                 ></div>
                                             </div>
                                         </div>
@@ -106,7 +104,7 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
                                                     title={`${tier.title} - Level ${tier.level}`}
                                                 >
                                                     <div
-                                                        className={`w-11 h-11 border-2 rounded-lg flex items-center justify-center transition-all duration-300 ${
+                                                        className={`w-11 h-11 border-2 rounded-lg flex items-center justify-center transition-transform duration-200 ease-out ${
                                                             isUnlocked
                                                                 ? 'border-yellow-500 bg-stone-800 shadow-md hover:scale-110'
                                                                 : 'border-stone-600 bg-stone-900/50 opacity-50 grayscale'
@@ -132,7 +130,7 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
                                         {/* LEGENDARY Badge(s) */}
                                         {legendaryCount > 0 && (
                                             <div className="group relative" title="LEGENDARY!">
-                                                <div className="w-11 h-11 border-2 rounded-lg flex items-center justify-center border-yellow-500 bg-gradient-to-br from-yellow-900 to-stone-800 shadow-lg relative hover:scale-110 transition-all duration-300">
+                                                <div className="w-11 h-11 border-2 rounded-lg flex items-center justify-center border-yellow-500 bg-gradient-to-br from-yellow-900 to-stone-800 shadow-lg relative hover:scale-110 transition-transform duration-200 ease-out">
                                                     <SafeImage
                                                         src={BASE_ASSETS.badges.Legendary}
                                                         className="w-8 h-8 object-contain"
@@ -179,4 +177,4 @@ const MenuDrawer = ({ isOpen, skills, stats }) => {
     );
 };
 
-export default MenuDrawer;
+export default React.memo(MenuDrawer);

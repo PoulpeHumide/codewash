@@ -1,7 +1,9 @@
-import BattleGame from './minigames/BattleGame';
+import { lazy, Suspense } from 'react';
 import SkillCardHeader from './SkillCardHeader';
 import SkillCardHealthBar from './SkillCardHealthBar';
 import StartBattlePrompt from './StartBattlePrompt';
+
+const BattleGame = lazy(() => import('./minigames/BattleGame'));
 
 const SkillCardFrame = ({
     config,
@@ -36,7 +38,7 @@ const SkillCardFrame = ({
     buttonStyle,
 }) => (
     <div
-        className={`bg-[#2b2b2b] border-4 rounded-lg overflow-visible flex flex-col transition-all duration-500 ${isCenter ? `${appliedBorderEffect} ${!appliedBorderEffect ? borderClass : ''}` : 'border-stone-700'} w-[300px] h-[600px] ${!isBattlingCenter ? 'relative' : ''}`}
+        className={`bg-[#2b2b2b] border-4 rounded-lg overflow-visible flex flex-col transition-[transform,opacity] duration-300 ease-out ${isCenter ? `${appliedBorderEffect} ${!appliedBorderEffect ? borderClass : ''}` : 'border-stone-700'} w-[300px] h-[600px] ${!isBattlingCenter ? 'relative' : ''}`}
         style={isCenter ? borderStyle : {}}
     >
         {isCenter && data.level >= 20 && (
@@ -62,18 +64,20 @@ const SkillCardFrame = ({
         {(!isBattling || config.id !== 'memory') && <SkillCardHealthBar hpPercent={hpPercent} />}
         <div className={bottomSectionClass}>
             {isBattling ? (
-                <BattleGame
-                    config={config}
-                    data={data}
-                    difficulty={difficulty}
-                    challenge={challenge}
-                    themeData={themeData}
-                    miniGames={miniGames}
-                    isListening={isListening}
-                    spokenText={spokenText}
-                    onMathSubmit={onMathSubmit}
-                    onMicClick={onMicClick}
-                />
+                <Suspense fallback={<div role="status">Loading challenge...</div>}>
+                    <BattleGame
+                        config={config}
+                        data={data}
+                        difficulty={difficulty}
+                        challenge={challenge}
+                        themeData={themeData}
+                        miniGames={miniGames}
+                        isListening={isListening}
+                        spokenText={spokenText}
+                        onMathSubmit={onMathSubmit}
+                        onMicClick={onMicClick}
+                    />
+                </Suspense>
             ) : (
                 <StartBattlePrompt config={config} buttonStyle={buttonStyle} onStartBattle={onStartBattle} />
             )}

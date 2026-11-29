@@ -4,20 +4,24 @@ const createAppController = ({ app, BrowserWindow }) => {
     let mainWindow = null;
 
     const createWindow = () => {
-        mainWindow = new BrowserWindow({
+        const window = new BrowserWindow({
             width: 1280,
             height: 720,
+            show: false,
+            backgroundColor: '#171412',
             webPreferences: {
                 nodeIntegration: false,
                 contextIsolation: true,
             },
             autoHideMenuBar: true,
         });
+        mainWindow = window;
 
-        mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+        window.once('ready-to-show', () => window.show());
+        window.loadFile(path.join(__dirname, '../dist/index.html'));
 
         if (app.isPackaged) {
-            mainWindow.webContents.on('before-input-event', (event, input) => {
+            window.webContents.on('before-input-event', (event, input) => {
                 if (
                     input.key === 'F12' ||
                     (input.control && input.shift && input.key === 'I') ||
@@ -28,11 +32,11 @@ const createAppController = ({ app, BrowserWindow }) => {
             });
         }
 
-        mainWindow.on('closed', () => {
-            mainWindow = null;
+        window.on('closed', () => {
+            if (mainWindow === window) mainWindow = null;
         });
 
-        return mainWindow;
+        return window;
     };
 
     const start = () => {

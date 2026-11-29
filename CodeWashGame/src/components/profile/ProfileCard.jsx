@@ -48,7 +48,7 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
 
     const getProfileCardClasses = () => {
         const baseClasses =
-            'relative w-full h-[100px] rounded-xl overflow-hidden transition-all cursor-pointer group select-none';
+            'relative w-full h-[100px] rounded-xl overflow-hidden transition-[transform,opacity] duration-150 ease-out cursor-pointer group select-none';
         if (isCurrent) {
             const ringClass = isParent ? 'ring-rainbow' : 'ring-4 ring-yellow-400';
             return `${baseClasses} ${ringClass} z-10`; // No scale - this is the "full size"

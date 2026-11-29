@@ -73,9 +73,9 @@ const TierProgress = ({ progress, nextTier, tierProgress, tierColor, currentTier
             <>
                 <div className="w-full h-2 bg-stone-900 rounded-full border border-stone-600 overflow-hidden">
                     <div
-                        className="h-full transition-all duration-500"
+                        className="h-full origin-left transition-transform duration-300 ease-out"
                         style={{
-                            width: `${tierProgress}%`,
+                            transform: `scaleX(${tierProgress / 100})`,
                             backgroundColor: tierColor ? tierColor.border : '#FFD700',
                         }}
                     ></div>

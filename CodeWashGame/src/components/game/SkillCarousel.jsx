@@ -1,8 +1,8 @@
+import { memo } from 'react';
 import { getMobForSkill } from '../../utils/gameUtils';
 import { playActionCardLeft, playActionCardRight } from '../../utils/soundManager';
 import SafeImage from '../ui/SafeImage';
 import SkillCard from '../skills/SkillCard';
-import { useGameState } from '../../context/useGameState';
 
 const getVerticalOffset = (offset) => {
     if (offset === 0) return -55;
@@ -31,7 +31,7 @@ const getCardStyle = (item, translateY, rotateX, isItemBattling, battlingSkillId
     zIndex: isItemBattling ? 50 : item.offset === 0 ? 20 : 10 - Math.abs(item.offset),
     filter: item.offset === 0 ? 'none' : 'brightness(0.5) blur(1px)',
     cursor: item.offset !== 0 && !battlingSkillId ? 'pointer' : 'default',
-    transitionTimingFunction: 'cubic-bezier(0.4, 0.0, 0.2, 1)',
+    transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
 });
 
 const handleCardClick = (offset, battlingSkillId, setSelectedIndex) => {
@@ -44,31 +44,30 @@ const handleCardClick = (offset, battlingSkillId, setSelectedIndex) => {
     }
 };
 
-export default function SkillCarousel(props) {
-    const {
-        currentThemeData,
-        setSelectedIndex,
-        isDragging,
-        battlingSkillId,
-        handleDragStart,
-        handleDragMove,
-        handleDragEnd,
-        getVisibleItems,
-        skills,
-        getAuraForSkill,
-        challengeData,
-        isListening,
-        spokenText,
-        damageNumbers,
-        startBattle,
-        endBattle,
-        handleSuccessHit,
-        toggleMicListener,
-        setSkillDifficulty,
-        selectedBorder,
-        borderColor,
-        bossHealing,
-    } = { ...props, ...useGameState() };
+const SkillCarousel = memo(function SkillCarousel({
+    currentThemeData,
+    setSelectedIndex,
+    isDragging,
+    battlingSkillId,
+    handleDragStart,
+    handleDragMove,
+    handleDragEnd,
+    getVisibleItems,
+    skills,
+    getAuraForSkill,
+    challengeData,
+    isListening,
+    spokenText,
+    damageNumbers,
+    startBattle,
+    endBattle,
+    handleSuccessHit,
+    toggleMicListener,
+    setSkillDifficulty,
+    selectedBorder,
+    borderColor,
+    bossHealing,
+}) {
     return (
         <main className="flex-1 relative flex flex-col items-center justify-center w-full">
             <div className="z-10 relative mb-[-30px] md:mb-[-50px] pointer-events-none opacity-90">
@@ -165,7 +164,7 @@ export default function SkillCarousel(props) {
                     return (
                         <div
                             key={item.key}
-                            className="absolute transition-all duration-500 ease-out"
+                            className="absolute transition-[transform,opacity,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
                             style={getCardStyle(item, translateY, rotateX, isItemBattling, battlingSkillId)}
                             onClick={() => handleCardClick(item.offset, battlingSkillId, setSelectedIndex)}
                         >
@@ -198,4 +197,6 @@ export default function SkillCarousel(props) {
             </div>
         </main>
     );
-}
+});
+
+export default SkillCarousel;
