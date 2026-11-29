@@ -4,6 +4,7 @@ import PixelHeart from '../ui/PixelHeart';
 import { playClick } from '../../utils/soundManager';
 import { useGameState } from '../../context/useGameState';
 import { getGameDefinition } from '../../constants/gameRegistry';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 const CosmeticsDrawer = lazy(() => import('../drawers/CosmeticsDrawer'));
 const MenuDrawer = lazy(() => import('../drawers/MenuDrawer'));
@@ -12,11 +13,14 @@ const ResetModal = lazy(() => import('../modals/ResetModal'));
 const BugReportModal = lazy(() => import('../modals/BugReportModal'));
 const TriviaGame = lazy(getGameDefinition('trivia').ui.load);
 
-const PanelLoading = () => (
-    <div className="fixed inset-0 z-[60] grid place-items-center text-xl text-yellow-300" role="status">
-        Loading panel...
-    </div>
-);
+const PanelLoading = () => {
+    const { t } = useTranslation();
+    return (
+        <div className="fixed inset-0 z-[60] grid place-items-center text-xl text-yellow-300" role="status">
+            {t('app.panelLoading')}
+        </div>
+    );
+};
 
 const LazyPanel = ({ visible, children }) =>
     visible ? <Suspense fallback={<PanelLoading />}>{children}</Suspense> : null;
@@ -42,6 +46,7 @@ const BattleBackdrop = ({ battlingSkillId, endBattle }) =>
     ) : null;
 
 export default function GameChrome(props) {
+    const { t } = useTranslation();
     const {
         playerHealth,
         isMenuOpen,
@@ -94,8 +99,8 @@ export default function GameChrome(props) {
     const triviaOpen = isTriviaOpen ?? localTriviaOpen;
     const updateTriviaOpen = setIsTriviaOpen ?? setLocalTriviaOpen;
     const fullscreenControl = isFullscreen
-        ? { label: 'Exit fullscreen', Icon: Minimize }
-        : { label: 'Enter fullscreen', Icon: Maximize };
+        ? { label: t('app.exitFullscreen'), Icon: Minimize }
+        : { label: t('app.enterFullscreen'), Icon: Maximize };
 
     return (
         <>
@@ -107,6 +112,8 @@ export default function GameChrome(props) {
                     setIsSettingsOpen(true);
                     playClick();
                 }}
+                aria-label={t('app.openSettings')}
+                title={t('settings.title')}
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-colors duration-150 shadow-lg"
                 style={{ top: '24px', left: '24px' }}
             >
@@ -120,6 +127,8 @@ export default function GameChrome(props) {
                     setIsCosmeticsOpen(true);
                     playClick();
                 }}
+                aria-label={t('app.openCosmetics')}
+                title={t('cosmetics.title')}
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-colors duration-150 shadow-lg"
                 style={{ top: '24px', left: 'calc(24px + 76px + 12px)' }}
             >
@@ -215,6 +224,8 @@ export default function GameChrome(props) {
                     setIsMenuOpen(true);
                     playClick();
                 }}
+                aria-label={t('app.openMenu')}
+                title={t('menu.title')}
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-colors duration-150 shadow-lg"
                 style={{ top: '24px', right: '24px' }}
             >
@@ -240,6 +251,8 @@ export default function GameChrome(props) {
                     setIsBugReportOpen(true);
                     playClick();
                 }}
+                aria-label={t('app.openBugReport')}
+                title={t('bug.discovered')}
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-colors duration-150 shadow-lg"
                 style={{ bottom: '24px', right: '24px' }}
             >
@@ -256,8 +269,8 @@ export default function GameChrome(props) {
                     updateTriviaOpen(true);
                     playClick();
                 }}
-                aria-label="Open Trivia"
-                title="Play Trivia"
+                aria-label={t('app.openTrivia')}
+                title={t('app.playTrivia')}
                 className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-yellow-500 hover:bg-stone-700 transition-colors duration-150 shadow-lg"
                 style={{ bottom: '24px', right: 'calc(24px + 76px + 12px)' }}
             >

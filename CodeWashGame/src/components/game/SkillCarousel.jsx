@@ -4,6 +4,7 @@ import { getUnlockedDifficulty } from '../../constants/gameRegistry';
 import { playActionCardLeft, playActionCardRight } from '../../utils/soundManager';
 import SafeImage from '../ui/SafeImage';
 import SkillCard from '../skills/SkillCard';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 const getVerticalOffset = (offset) => {
     if (offset === 0) return -55;
@@ -47,6 +48,7 @@ const handleCardClick = (offset, battlingSkillId, setSelectedIndex) => {
 
 const SkillCarousel = memo(function SkillCarousel({
     currentThemeData,
+    activeTheme = 'minecraft',
     setSelectedIndex,
     isDragging,
     battlingSkillId,
@@ -69,13 +71,14 @@ const SkillCarousel = memo(function SkillCarousel({
     borderColor,
     bossHealing,
 }) {
+    const { t } = useTranslation();
     return (
         <main className="flex-1 relative flex flex-col items-center justify-center w-full">
             <div className="z-10 relative mb-[-30px] md:mb-[-50px] pointer-events-none opacity-90">
                 <SafeImage
                     src={currentThemeData.assets.logo}
                     fallbackSrc="https://placehold.co/800x300/333/FFD700?text=LOGO+PLACEHOLDER&font=monsterrat"
-                    alt="Game Logo"
+                    alt={t('app.logoAlt')}
                     className="w-[480px] md:w-[720px] lg:w-[960px] object-contain drop-shadow-2xl"
                 />
             </div>
@@ -83,7 +86,7 @@ const SkillCarousel = memo(function SkillCarousel({
                 className="text-9xl text-yellow-400 tracking-widest uppercase mt-[-20px] mb-[95px] z-20 relative drop-shadow-[4px_4px_0_#000]"
                 style={{ textShadow: '6px 6px 0 #000' }}
             >
-                Level Up!
+                {t('app.brand')}
             </h1>
 
             <button
@@ -171,6 +174,7 @@ const SkillCarousel = memo(function SkillCarousel({
                         >
                             <SkillCard
                                 config={item}
+                                themeId={activeTheme}
                                 data={skills[item.id]}
                                 themeData={currentThemeData}
                                 isCenter={item.offset === 0}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Info } from 'lucide-react';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 const getButtonStateClass = (unlocked, isSelected) => {
     if (!unlocked) return 'bg-slate-800/50 border-slate-600 opacity-70 cursor-not-allowed';
@@ -26,6 +27,7 @@ const CosmeticEffectCard = ({
     tooltipWidth = 'w-64',
 }) => {
     const IconComponent = effect.icon;
+    const { t } = useTranslation();
 
     return (
         <div className="relative group">
@@ -42,12 +44,16 @@ const CosmeticEffectCard = ({
                         {!unlocked && <Info size={16} className="text-slate-500" />}
                     </div>
                     <div className="text-center">
-                        <div className={`text-sm font-bold ${getNameClass(unlocked)}`}>{effect.name}</div>
-                        <div className={`text-xs ${getDescriptionClass(unlocked)}`}>{effect.description}</div>
+                        <div className={`text-sm font-bold ${getNameClass(unlocked)}`}>
+                            {t(`cosmetic.${effect.id}.name`)}
+                        </div>
+                        <div className={`text-xs ${getDescriptionClass(unlocked)}`}>
+                            {t(`cosmetic.${effect.id}.description`)}
+                        </div>
                     </div>
                     {isSelected && (
                         <div className="absolute top-1 right-1 bg-yellow-400 text-black text-[9px] font-bold px-1.5 py-0.5 rounded">
-                            ACTIVE
+                            {t('cosmetic.active')}
                         </div>
                     )}
                     {showPicker && (
@@ -61,7 +67,7 @@ const CosmeticEffectCard = ({
                                     onClick={(event) => event.stopPropagation()}
                                 />
                                 <div className="flex-1">
-                                    <div className="text-[9px] text-slate-400 mb-0.5">Color</div>
+                                    <div className="text-[9px] text-slate-400 mb-0.5">{t('cosmetic.color')}</div>
                                     <div className="text-[11px] font-mono text-white">{borderColor.toUpperCase()}</div>
                                 </div>
                             </div>

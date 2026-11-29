@@ -1,39 +1,45 @@
 import React from 'react';
 import { Mic } from 'lucide-react';
 import SafeImage from '../../ui/SafeImage';
+import { useTranslation } from '../../../i18n/useTranslation.js';
 
 const WritingPrompt = ({ images }) => (
     <div className="flex items-center justify-center gap-2">
         {images?.map((img, idx) => (
             <React.Fragment key={idx}>
                 {idx > 0 && <span className="text-3xl text-yellow-400 font-bold">+</span>}
-                <SafeImage src={img} className="w-24 h-24 object-contain animate-bob" />
+                <SafeImage src={img} alt="" className="w-24 h-24 object-contain animate-bob" />
             </React.Fragment>
         ))}
     </div>
 );
 
-const QuestionPrompt = ({ question, readingWordRef }) => (
-    <span
-        ref={readingWordRef}
-        className="text-white font-bold tracking-wider px-2"
-        style={{
-            fontSize: 'clamp(1rem, 8vw, 2.5rem)',
-            maxWidth: '100%',
-            wordBreak: 'break-word',
-            textAlign: 'center',
-            lineHeight: '1.2',
-        }}
-    >
-        {question?.replace('Write: ', '') || ''}
-    </span>
-);
+const QuestionPrompt = ({ question, readingWordRef }) => {
+    return (
+        <span
+            ref={readingWordRef}
+            className="text-white font-bold tracking-wider px-2"
+            style={{
+                fontSize: 'clamp(1rem, 8vw, 2.5rem)',
+                maxWidth: '100%',
+                wordBreak: 'break-word',
+                textAlign: 'center',
+                lineHeight: '1.2',
+            }}
+        >
+            {question?.replace('Write: ', '') || ''}
+        </span>
+    );
+};
 
-const ReadingPromptStatus = ({ isReadingWrong, spokenText, isListening }) => (
-    <div className={`absolute bottom-1 text-xs ${isReadingWrong ? 'text-red-400' : 'text-gray-400'}`}>
-        {spokenText || (isListening ? 'Listening...' : 'Mic Off')}
-    </div>
-);
+const ReadingPromptStatus = ({ isReadingWrong, spokenText, isListening }) => {
+    const { t } = useTranslation();
+    return (
+        <div className={`absolute bottom-1 text-xs ${isReadingWrong ? 'text-red-400' : 'text-gray-400'}`}>
+            {spokenText || (isListening ? t('battle.listening') : t('battle.micOff'))}
+        </div>
+    );
+};
 
 const ChallengePrompt = ({ challenge, challengeType, readingWordRef, spokenText, isListening, isReadingWrong }) => (
     <div
@@ -118,41 +124,44 @@ const WritingAnswer = ({ answer, inputRef, value, isWrong, onChange }) => {
     );
 };
 
-const ChallengeActions = ({ challengeType, isListening, onMicClick, onCleaningComplete, onManualSuccess }) => (
-    <>
-        {challengeType === 'reading' && (
-            <button
-                onClick={onMicClick}
-                className={`w-full text-center p-2 rounded border-2 transition-colors flex items-center justify-center gap-2 ${isListening ? 'border-red-500 bg-red-900/20' : 'border-gray-600 hover:bg-white/10'}`}
-            >
-                {isListening ? (
-                    <Mic className="inline animate-pulse text-red-500" />
-                ) : (
-                    <>
-                        <Mic className="inline text-gray-500" />
-                        <span className="text-xs uppercase font-bold text-stone-400">Tap to Speak</span>
-                    </>
-                )}
-            </button>
-        )}
-        {challengeType === 'cleaning' && (
-            <button
-                onClick={onCleaningComplete}
-                className="w-full bg-green-600 hover:bg-green-500 text-white text-3xl font-bold py-4 rounded shadow-[0_4px_0_#166534] active:shadow-none active:translate-y-[4px] transition-all"
-            >
-                Complete!
-            </button>
-        )}
-        {challengeType !== 'cleaning' && challengeType !== 'writing' && challengeType !== 'math' && (
-            <button
-                onClick={onManualSuccess}
-                className="mt-auto text-xs text-gray-500 underline hover:text-white self-center"
-            >
-                Skip / Manual Success
-            </button>
-        )}
-    </>
-);
+const ChallengeActions = ({ challengeType, isListening, onMicClick, onCleaningComplete, onManualSuccess }) => {
+    const { t } = useTranslation();
+    return (
+        <>
+            {challengeType === 'reading' && (
+                <button
+                    onClick={onMicClick}
+                    className={`w-full text-center p-2 rounded border-2 transition-colors flex items-center justify-center gap-2 ${isListening ? 'border-red-500 bg-red-900/20' : 'border-gray-600 hover:bg-white/10'}`}
+                >
+                    {isListening ? (
+                        <Mic className="inline animate-pulse text-red-500" />
+                    ) : (
+                        <>
+                            <Mic className="inline text-gray-500" />
+                            <span className="text-xs uppercase font-bold text-stone-400">{t('battle.tapToSpeak')}</span>
+                        </>
+                    )}
+                </button>
+            )}
+            {challengeType === 'cleaning' && (
+                <button
+                    onClick={onCleaningComplete}
+                    className="w-full bg-green-600 hover:bg-green-500 text-white text-3xl font-bold py-4 rounded shadow-[0_4px_0_#166534] active:shadow-none active:translate-y-[4px] transition-all"
+                >
+                    {t('battle.complete')}
+                </button>
+            )}
+            {challengeType !== 'cleaning' && challengeType !== 'writing' && challengeType !== 'math' && (
+                <button
+                    onClick={onManualSuccess}
+                    className="mt-auto text-xs text-gray-500 underline hover:text-white self-center"
+                >
+                    {t('battle.skip')}
+                </button>
+            )}
+        </>
+    );
+};
 
 const ChallengeGame = ({
     challenge,

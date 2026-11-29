@@ -143,8 +143,10 @@ const processRankMilestones = (progress, oldLevel, skillConfig, setLootBox) => {
     rankProgress.earned.forEach(({ level }) => {
         setLootBox({
             level,
+            skillId: skillConfig.id,
             skillName: skillConfig.fantasyName,
             item: 'New Rank!',
+            itemKey: 'battle.newRank',
             img: BASE_ASSETS.badges.Wood,
         });
         playNotification();

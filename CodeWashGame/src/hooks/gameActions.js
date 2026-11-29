@@ -63,8 +63,10 @@ export default function createGameActions({
         if (skillConfig) {
             setLootBox({
                 level: skills[skillId].level + 1,
+                skillId,
                 skillName: skillConfig.fantasyName,
                 item: 'Phantom Bonus!',
+                itemKey: 'overlay.phantomBonus',
                 img: HOSTILE_MOBS['Phantom'],
             });
             playNotification();

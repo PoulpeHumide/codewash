@@ -1,13 +1,15 @@
 import { calculateXPToLevel } from '../../../utils/gameUtils';
+import { useTranslation } from '../../../i18n/useTranslation.js';
 
 const BattleExperience = ({ difficulty, level, xp }) => {
+    const { t } = useTranslation();
     const xpToLevel = calculateXPToLevel(difficulty, level);
     const xpPercent = Math.min(100, (xp / xpToLevel) * 100);
 
     return (
         <div className="mt-2 bg-[#1a1a1a] p-2 rounded border border-[#333]">
             <div className="flex justify-between text-gray-400 text-xs mb-1 uppercase">
-                <span>XP</span>
+                <span>{t('battle.experience')}</span>
                 <span>
                     {xp} / {xpToLevel}
                 </span>

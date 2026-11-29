@@ -1,3 +1,5 @@
+import { translate as defaultTranslate } from '../../i18n/translate.js';
+
 export const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 export const MAX_TOTAL_ATTACHMENT_SIZE = 15 * 1024 * 1024;
 export const MAX_ATTACHMENTS = 10;
@@ -13,16 +15,16 @@ const ALLOWED_ATTACHMENT_TYPES = new Set([
     'text/csv',
 ]);
 
-export const validateDescription = (description) => {
+export const validateDescription = (description, t = defaultTranslate) => {
     const value = typeof description === 'string' ? description.trim() : '';
-    if (!value) return { value, error: 'Describe the problem before creating a report.' };
+    if (!value) return { value, error: t('bug.validation.descriptionRequired') };
     if (value.length > MAX_DESCRIPTION_LENGTH) {
-        return { value, error: `Keep the description under ${MAX_DESCRIPTION_LENGTH} characters.` };
+        return { value, error: t('bug.validation.descriptionTooLong', { max: MAX_DESCRIPTION_LENGTH }) };
     }
     return { value, error: '' };
 };
 
-export const validateAttachments = (inputFiles) => {
+export const validateAttachments = (inputFiles, t = defaultTranslate) => {
     const files = [];
     const errors = [];
     let totalSize = 0;
@@ -30,13 +32,13 @@ export const validateAttachments = (inputFiles) => {
 
     for (const file of candidates) {
         if (files.length >= MAX_ATTACHMENTS) {
-            errors.push(`${file.name}: the maximum of ${MAX_ATTACHMENTS} files has been reached.`);
+            errors.push(`${file.name}: ${t('bug.validation.maxFiles', { max: MAX_ATTACHMENTS })}`);
         } else if (!ALLOWED_ATTACHMENT_TYPES.has(file.type)) {
-            errors.push(`${file.name}: this file type is not supported.`);
+            errors.push(`${file.name}: ${t('bug.validation.unsupportedType')}`);
         } else if (file.size > MAX_ATTACHMENT_SIZE) {
-            errors.push(`${file.name}: files must be 5 MB or smaller.`);
+            errors.push(`${file.name}: ${t('bug.validation.maxFileSize')}`);
         } else if (totalSize + file.size > MAX_TOTAL_ATTACHMENT_SIZE) {
-            errors.push(`${file.name}: total attachments must be 15 MB or smaller.`);
+            errors.push(`${file.name}: ${t('bug.validation.maxTotalSize')}`);
         } else {
             files.push(file);
             totalSize += file.size;

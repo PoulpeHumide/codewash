@@ -5,6 +5,7 @@ import CosmeticEffectCard from './CosmeticEffectCard';
 import { THEMES_LIST } from '../../constants/gameData';
 import { ACHIEVEMENTS } from '../../constants/achievements';
 import { TRIVIA_COLLECTIBLES } from '../../constants/gameRegistry';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 const BORDER_EFFECTS = [
     { id: 'solid', name: 'Default', badge: null, description: 'Eternal golden radiance', icon: Star },
@@ -53,9 +54,10 @@ const getBorderPreviewStyle = (effect, borderColor) => {
     return {};
 };
 
-const getBadgeTooltip = (effect, unlocked) => {
+const getBadgeTooltip = (effect, unlocked, t) => {
     if (unlocked || !effect.badge) return null;
     const IconComponent = effect.icon;
+    const badge = t(`badge.${effect.badge.toLowerCase()}`);
     return (
         <>
             <div className="flex items-start gap-2 mb-2">
@@ -63,11 +65,11 @@ const getBadgeTooltip = (effect, unlocked) => {
                     <IconComponent size={20} className="text-slate-400" />
                 </div>
                 <div className="flex-1">
-                    <h4 className="text-sm font-bold text-slate-300">{effect.badge} Badge Required</h4>
-                    <p className="text-xs text-slate-400 mt-0.5">Earn the {effect.badge} badge to unlock this effect</p>
+                    <h4 className="text-sm font-bold text-slate-300">{t('cosmetic.badgeRequired', { badge })}</h4>
+                    <p className="text-xs text-slate-400 mt-0.5">{t('cosmetic.badgeUnlock', { badge })}</p>
                 </div>
             </div>
-            <div className="text-xs px-2 py-1 rounded bg-red-900/30 text-red-400">✗ Locked</div>
+            <div className="text-xs px-2 py-1 rounded bg-red-900/30 text-red-400">{t('cosmetic.locked')}</div>
         </>
     );
 };
@@ -85,6 +87,7 @@ const CosmeticsDrawer = ({
     unlockedCollectibles = [],
 }) => {
     const [showColorPicker, setShowColorPicker] = useState(false);
+    const { t } = useTranslation();
 
     const isBorderUnlocked = (badge) => {
         // Default (locked on yellow) is always unlocked
@@ -108,14 +111,14 @@ const CosmeticsDrawer = ({
                         className="text-4xl text-yellow-400 font-bold uppercase tracking-widest drop-shadow-md"
                         style={{ fontFamily: '"VT323", monospace' }}
                     >
-                        Themes & Cosmetics
+                        {t('cosmetic.title')}
                     </h2>
                 </div>
 
                 {/* Theme Selection */}
                 <div>
                     <h3 className="text-xl text-blue-300 mb-5 font-bold flex items-center gap-3 uppercase tracking-wider">
-                        <Sparkles size={20} /> Theme Select
+                        <Sparkles size={20} /> {t('cosmetic.themeSelect')}
                     </h3>
                     <div className="grid grid-cols-2 gap-4">
                         {THEMES_LIST.map((theme) => (
@@ -131,7 +134,7 @@ const CosmeticsDrawer = ({
                             >
                                 <SafeImage
                                     src={theme.img}
-                                    alt={theme.name}
+                                    alt={t(`theme.${theme.id}`)}
                                     className={`w-full h-full object-cover ${activeTheme === theme.id ? 'grayscale-0' : 'grayscale'}`}
                                 />
                                 <div
@@ -144,7 +147,7 @@ const CosmeticsDrawer = ({
                                             activeTheme === theme.id ? 'text-yellow-400' : 'text-white'
                                         }`}
                                     >
-                                        {theme.name}
+                                        {t(`theme.${theme.id}`)}
                                     </span>
                                 </div>
                             </button>
@@ -155,7 +158,7 @@ const CosmeticsDrawer = ({
                 {/* Border Effect Selection - Optimized Grid Layout */}
                 <div>
                     <h3 className="text-xl text-blue-300 mb-4 font-bold flex items-center gap-3 uppercase tracking-wider">
-                        <Sparkles size={20} /> Border Effects
+                        <Sparkles size={20} /> {t('cosmetic.borderEffects')}
                     </h3>
                     <div className="grid grid-cols-3 gap-3">
                         {/* All border effects (badge-unlocked and achievement-unlocked) */}
@@ -185,7 +188,7 @@ const CosmeticsDrawer = ({
                                             setShowColorPicker(false);
                                         }
                                     }}
-                                    tooltip={getBadgeTooltip(effect, unlocked)}
+                                    tooltip={getBadgeTooltip(effect, unlocked, t)}
                                     tooltipWidth="w-48"
                                 />
                             );
@@ -231,10 +234,10 @@ const CosmeticsDrawer = ({
                                                             <h4
                                                                 className={`text-sm font-bold ${unlocked ? 'text-yellow-400' : 'text-slate-300'}`}
                                                             >
-                                                                {achievement.name}
+                                                                {t(`achievement.${achievement.id}.name`)}
                                                             </h4>
                                                             <p className="text-xs text-slate-400 mt-0.5">
-                                                                {achievement.description}
+                                                                {t(`achievement.${achievement.id}.description`)}
                                                             </p>
                                                         </div>
                                                     </>
@@ -243,7 +246,7 @@ const CosmeticsDrawer = ({
                                             <div
                                                 className={`text-xs px-2 py-1 rounded ${unlocked ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}
                                             >
-                                                {unlocked ? '✓ Unlocked' : '✗ Locked'}
+                                                {unlocked ? t('cosmetic.unlocked') : t('cosmetic.locked')}
                                             </div>
                                         </>
                                     }
@@ -255,7 +258,7 @@ const CosmeticsDrawer = ({
 
                 <div>
                     <h3 className="text-xl text-blue-300 mb-4 font-bold flex items-center gap-3 uppercase tracking-wider">
-                        <Sparkles size={20} /> Game Rewards
+                        <Sparkles size={20} /> {t('cosmetic.gameRewards')}
                     </h3>
                     <div className="grid grid-cols-3 gap-3">
                         {TRIVIA_COLLECTIBLES.map((effect, index) => {
@@ -278,9 +281,7 @@ const CosmeticsDrawer = ({
                                     }}
                                     tooltip={
                                         <div className="text-xs text-slate-400">
-                                            {unlocked
-                                                ? 'Unlocked and ready to equip.'
-                                                : 'Unlock this reward through Trivia.'}
+                                            {unlocked ? t('cosmetic.rewardUnlocked') : t('cosmetic.rewardTrivia')}
                                         </div>
                                     }
                                 />

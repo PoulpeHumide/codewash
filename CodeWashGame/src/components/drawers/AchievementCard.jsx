@@ -1,27 +1,25 @@
 import React from 'react';
-import {
-    getAchievementDisplayName,
-    getCurrentTier,
-    getNextTier,
-    getTierProgress,
-    isAchievementUnlocked,
-} from '../../utils/achievementUtils';
+import { getCurrentTier, getNextTier, getTierProgress, isAchievementUnlocked } from '../../utils/achievementUtils';
 import { TIER_COLORS, TIER_NAMES } from '../../constants/achievements';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
-const getAchievementState = (achievement, stats, skills) => {
+const getAchievementState = (achievement, stats, skills, t) => {
     const unlocked = isAchievementUnlocked(achievement.id, stats, skills);
     let currentTierIndex = -1;
     let nextTier = null;
     let progress = 0;
     let tierProgress = 0;
-    let displayName = achievement.name;
+    let displayName = t(`achievement.${achievement.id}.name`);
 
     if (achievement.isTiered) {
         currentTierIndex = getCurrentTier(achievement.id, stats, skills);
         nextTier = getNextTier(achievement.id, stats, skills);
         progress = achievement.getProgress(stats, skills);
         tierProgress = getTierProgress(achievement.id, stats, skills);
-        displayName = getAchievementDisplayName(achievement.id, stats, skills);
+        displayName =
+            currentTierIndex >= 0
+                ? t(`achievement.tier.${achievement.id}.${currentTierIndex}`)
+                : t(`achievement.${achievement.id}.name`);
     }
 
     const tierColor = unlocked && currentTierIndex >= 0 ? TIER_COLORS[currentTierIndex + 1] : null;
@@ -63,11 +61,11 @@ const AchievementTile = ({ Icon, unlocked, tierColor }) => (
     </div>
 );
 
-const TierProgress = ({ progress, nextTier, tierProgress, tierColor, currentTierIndex, unlocked }) => (
+const TierProgress = ({ progress, nextTier, tierProgress, tierColor, currentTierIndex, unlocked, t }) => (
     <div className="mb-2">
         <div className="flex justify-between text-xs text-slate-400 mb-1">
-            <span>Progress: {progress}</span>
-            {nextTier && <span>Next: {nextTier.level}</span>}
+            <span>{t('achievement.progress', { progress })}</span>
+            {nextTier && <span>{t('achievement.next', { level: nextTier.level })}</span>}
         </div>
         {nextTier && (
             <>
@@ -80,14 +78,19 @@ const TierProgress = ({ progress, nextTier, tierProgress, tierColor, currentTier
                         }}
                     ></div>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Next: {TIER_NAMES[currentTierIndex + 1]}</p>
+                <p className="text-xs text-slate-500 mt-1">
+                    {t('achievement.nextTier', {
+                        tier: t(`achievement.legendaryTier.${TIER_NAMES[currentTierIndex + 1].toLowerCase()}`),
+                    })}
+                </p>
             </>
         )}
-        {!nextTier && unlocked && <p className="text-xs text-green-400 font-bold">MAX TIER REACHED!</p>}
+        {!nextTier && unlocked && <p className="text-xs text-green-400 font-bold">{t('achievement.maxTier')}</p>}
     </div>
 );
 
 const AchievementTooltip = ({ achievement, Icon, state }) => {
+    const { t } = useTranslation();
     const { unlocked, displayName, tierColor, progress, nextTier, tierProgress, currentTierIndex } = state;
     return (
         <div
@@ -105,7 +108,7 @@ const AchievementTooltip = ({ achievement, Icon, state }) => {
                 </div>
                 <div className="flex-1">
                     <h4 className={`text-sm font-bold ${getTooltipTitleClass(unlocked, tierColor)}`}>{displayName}</h4>
-                    <p className="text-xs text-slate-400 mt-0.5">{achievement.description}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{t(`achievement.${achievement.id}.description`)}</p>
                 </div>
             </div>
             {achievement.isTiered && (
@@ -116,20 +119,22 @@ const AchievementTooltip = ({ achievement, Icon, state }) => {
                     tierColor={tierColor}
                     currentTierIndex={currentTierIndex}
                     unlocked={unlocked}
+                    t={t}
                 />
             )}
             <div
                 className={`text-xs px-2 py-1 rounded ${unlocked ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}
             >
-                {unlocked ? '✓ Unlocked' : '🔒 Locked'}
+                {unlocked ? t('achievement.unlocked') : t('achievement.locked')}
             </div>
         </div>
     );
 };
 
 const AchievementCard = ({ achievement, stats, skills, index }) => {
+    const { t } = useTranslation();
     const Icon = achievement.icon;
-    const state = { ...getAchievementState(achievement, stats, skills), index };
+    const state = { ...getAchievementState(achievement, stats, skills, t), index };
     return (
         <div className="relative group">
             <AchievementTile Icon={Icon} unlocked={state.unlocked} tierColor={state.tierColor} />

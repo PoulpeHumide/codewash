@@ -9,10 +9,13 @@ import {
     restartTriviaGame,
 } from '../../../services/trivia/triviaGame';
 import { playClick } from '../../../utils/soundManager';
+import { useTranslation } from '../../../i18n/useTranslation.js';
 
 const QUESTION_COUNT = 10;
+const GENERIC_LOAD_ERROR = 'generic';
 
 const AnswerButton = ({ answer, index, selectedAnswer, correctAnswer, onSelect }) => {
+    const { t } = useTranslation();
     const isSelected = selectedAnswer === answer;
     const hasAnswered = selectedAnswer !== null;
     const isCorrect = answer === correctAnswer;
@@ -27,7 +30,7 @@ const AnswerButton = ({ answer, index, selectedAnswer, correctAnswer, onSelect }
     return (
         <button
             type="button"
-            aria-label={`Answer ${answer} (${index + 1})`}
+            aria-label={t('trivia.answerLabel', { answer, index: index + 1 })}
             aria-pressed={isSelected}
             disabled={hasAnswered}
             onClick={() => onSelect(answer)}
@@ -42,6 +45,7 @@ const AnswerButton = ({ answer, index, selectedAnswer, correctAnswer, onSelect }
 };
 
 const TriviaQuestion = ({ game, question, onAnswer, onAdvance }) => {
+    const { t } = useTranslation();
     const answered = game.selectedAnswer !== null;
     const isLastQuestion = game.questionIndex === game.questions.length - 1;
     const isCorrect = answered && game.selectedAnswer === question.correctAnswer;
@@ -50,10 +54,10 @@ const TriviaQuestion = ({ game, question, onAnswer, onAdvance }) => {
         <>
             <div className="mb-5 flex items-center justify-between text-sm font-bold uppercase tracking-wider text-stone-300">
                 <span>{question.category}</span>
-                <span>{question.difficulty}</span>
+                <span>{t(`trivia.difficulty.${question.difficulty}`)}</span>
             </div>
             <p className="mb-2 text-sm font-bold text-yellow-300">
-                Question {game.questionIndex + 1} of {game.questions.length}
+                {t('trivia.questionCount', { current: game.questionIndex + 1, total: game.questions.length })}
             </p>
             <h3 className="mb-6 text-2xl font-bold leading-tight text-white">{question.question}</h3>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -71,49 +75,53 @@ const TriviaQuestion = ({ game, question, onAnswer, onAdvance }) => {
             <div aria-live="polite" className="mt-5 min-h-7 text-center font-bold">
                 {answered ? (
                     <p className={isCorrect ? 'text-green-300' : 'text-red-300'}>
-                        {isCorrect ? 'Correct!' : 'Not quite.'}
-                        {!isCorrect && <span> The answer is {question.correctAnswer}.</span>}
+                        {isCorrect ? t('trivia.correct') : t('trivia.incorrect')}
+                        {!isCorrect && <span> {t('trivia.answerIs', { answer: question.correctAnswer })}</span>}
                     </p>
                 ) : (
-                    <p className="text-stone-400">Choose an answer or press 1–4 on your keyboard.</p>
+                    <p className="text-stone-400">{t('trivia.chooseAnswer')}</p>
                 )}
             </div>
             <div className="mt-5 flex items-center justify-between">
-                <p className="font-bold text-yellow-300">Score: {game.score}</p>
+                <p className="font-bold text-yellow-300">{t('trivia.score', { score: game.score })}</p>
                 <button
                     type="button"
                     disabled={!answered}
                     onClick={onAdvance}
                     className="rounded-lg border-2 border-yellow-400 bg-yellow-500 px-5 py-3 font-bold text-stone-950 transition-colors duration-150 hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                    {isLastQuestion ? 'Finish game' : 'Next question'}
+                    {isLastQuestion ? t('trivia.finish') : t('trivia.nextQuestion')}
                 </button>
             </div>
         </>
     );
 };
 
-const TriviaComplete = ({ game, onReplay }) => (
-    <div className="flex flex-col items-center py-10 text-center">
-        <h3 className="mb-4 text-3xl font-bold text-yellow-300">Trivia complete!</h3>
-        <p className="mb-2 text-xl font-bold text-white">
-            You scored {game.score} out of {game.questions.length}.
-        </p>
-        <p className="mb-7 text-stone-300">Best streak: {game.bestStreak}</p>
-        <button
-            type="button"
-            onClick={onReplay}
-            className="rounded-lg border-2 border-yellow-400 bg-yellow-500 px-6 py-3 font-bold text-stone-950 transition-colors duration-150 hover:bg-yellow-300"
-        >
-            Play again
-        </button>
-    </div>
-);
+const TriviaComplete = ({ game, onReplay }) => {
+    const { t } = useTranslation();
+    return (
+        <div className="flex flex-col items-center py-10 text-center">
+            <h3 className="mb-4 text-3xl font-bold text-yellow-300">{t('trivia.complete')}</h3>
+            <p className="mb-2 text-xl font-bold text-white">
+                {t('trivia.scored', { score: game.score, total: game.questions.length })}
+            </p>
+            <p className="mb-7 text-stone-300">{t('trivia.bestStreak', { streak: game.bestStreak })}</p>
+            <button
+                type="button"
+                onClick={onReplay}
+                className="rounded-lg border-2 border-yellow-400 bg-yellow-500 px-6 py-3 font-bold text-stone-950 transition-colors duration-150 hover:bg-yellow-300"
+            >
+                {t('trivia.playAgain')}
+            </button>
+        </div>
+    );
+};
 
 const TriviaPanelContent = ({
     isLoading,
     loadError,
     sourceMessage,
+    sourceMessageParams,
     game,
     question,
     onRetry,
@@ -121,10 +129,11 @@ const TriviaPanelContent = ({
     onAnswer,
     onAdvance,
 }) => {
+    const { t } = useTranslation();
     if (isLoading) {
         return (
             <p role="status" className="py-12 text-center text-lg text-yellow-200">
-                Loading trivia questions…
+                {t('trivia.loading')}
             </p>
         );
     }
@@ -132,14 +141,14 @@ const TriviaPanelContent = ({
         return (
             <div className="py-8 text-center">
                 <p role="alert" className="mb-5 text-red-300">
-                    Could not start Trivia: {loadError}
+                    {t('trivia.startError')} {loadError === GENERIC_LOAD_ERROR ? t('trivia.loadError') : loadError}
                 </p>
                 <button
                     type="button"
                     onClick={onRetry}
                     className="rounded-lg border-2 border-yellow-400 bg-yellow-500 px-5 py-3 font-bold text-stone-950 hover:bg-yellow-300"
                 >
-                    Retry
+                    {t('trivia.retry')}
                 </button>
             </div>
         );
@@ -151,13 +160,13 @@ const TriviaPanelContent = ({
                     role="status"
                     className="mb-5 rounded-lg border border-amber-500/60 bg-amber-950/40 p-3 text-amber-100"
                 >
-                    {sourceMessage}
+                    {t(sourceMessage, sourceMessageParams)}
                 </p>
             )}
-            {game.status === 'playing' && question && (
+            {game?.status === 'playing' && question && (
                 <TriviaQuestion game={game} question={question} onAnswer={onAnswer} onAdvance={onAdvance} />
             )}
-            {game.status === 'completed' && <TriviaComplete game={game} onReplay={onReplay} />}
+            {game?.status === 'completed' && <TriviaComplete game={game} onReplay={onReplay} />}
         </>
     );
 };
@@ -188,6 +197,8 @@ export default function TriviaGame({ fetchImpl, random = Math.random, difficulty
     const [loadError, setLoadError] = useState('');
     const [game, setGame] = useState(null);
     const [sourceMessage, setSourceMessage] = useState(null);
+    const [sourceMessageParams, setSourceMessageParams] = useState({});
+    const { t } = useTranslation();
     const hasReportedCompletion = useRef(false);
 
     useEffect(() => {
@@ -197,12 +208,13 @@ export default function TriviaGame({ fetchImpl, random = Math.random, difficulty
             .then((result) => {
                 if (!isCurrentAttempt) return;
                 setGame(createTriviaGame(result.questions));
-                setSourceMessage(result.message);
+                setSourceMessage(result.messageKey);
+                setSourceMessageParams(result.messageParams);
                 setIsLoading(false);
             })
             .catch((error) => {
                 if (!isCurrentAttempt) return;
-                setLoadError(error instanceof Error ? error.message : 'Could not load trivia questions.');
+                setLoadError(error instanceof Error ? error.message : GENERIC_LOAD_ERROR);
                 setIsLoading(false);
             });
 
@@ -248,6 +260,7 @@ export default function TriviaGame({ fetchImpl, random = Math.random, difficulty
         setIsLoading(true);
         setLoadError('');
         setSourceMessage(null);
+        setSourceMessageParams({});
         setGame(null);
         setAttempt((currentAttempt) => currentAttempt + 1);
     };
@@ -270,19 +283,20 @@ export default function TriviaGame({ fetchImpl, random = Math.random, difficulty
                 <button
                     type="button"
                     onClick={onClose}
-                    aria-label="Close Trivia"
+                    aria-label={t('trivia.close')}
                     className="absolute right-4 top-4 rounded p-2 text-stone-300 transition-colors hover:bg-white/10 hover:text-white"
                 >
                     <X size={24} />
                 </button>
                 <h2 id="trivia-title" className="mb-6 flex items-center gap-3 pr-12 text-3xl font-bold text-yellow-300">
                     <Brain aria-hidden="true" />
-                    Trivia
+                    {t('trivia.title')}
                 </h2>
                 <TriviaPanelContent
                     isLoading={isLoading}
                     loadError={loadError}
                     sourceMessage={sourceMessage}
+                    sourceMessageParams={sourceMessageParams}
                     game={game}
                     question={question}
                     onRetry={handleRetry}

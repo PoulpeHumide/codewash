@@ -162,12 +162,33 @@ const normalizeQuestions = (questions, random) => {
     return normalized.every(Boolean) ? normalized : null;
 };
 
+export const getOfflineMessageKey = (message) => {
+    if (/rate limit/i.test(message)) return 'trivia.offline.rateLimit';
+    if (/no matching questions/i.test(message)) return 'trivia.offline.noQuestions';
+    if (/could not reach/i.test(message)) return 'trivia.offline.network';
+    if (/temporarily unavailable/i.test(message)) return 'trivia.offline.temporary';
+    if (/invalid response/i.test(message)) return 'trivia.offline.invalidResponse';
+    if (/invalid questions/i.test(message)) return 'trivia.offline.invalidQuestions';
+    if (/invalid data/i.test(message)) return 'trivia.offline.invalidData';
+    if (/HTTP/i.test(message)) return 'trivia.offline.http';
+    if (/unavailable/i.test(message)) return 'trivia.offline.unavailable';
+    return 'trivia.offline.generic';
+};
+
 const createOfflineResult = (amount, random, message, fallbackQuestions, difficulty) => {
     const offlineQuestions =
         difficulty === 'any' ? fallbackQuestions : fallbackQuestions.map((question) => ({ ...question, difficulty }));
     const questions = normalizeQuestions(offlineQuestions.slice(0, amount), random);
     if (!questions) throw new Error('The offline trivia question set is invalid.');
-    return { questions, source: 'offline', message };
+    const messageKey = getOfflineMessageKey(message);
+    const status = message.match(/\bHTTP ([\w-]+)/)?.[1];
+    return {
+        questions,
+        source: 'offline',
+        message,
+        messageKey,
+        messageParams: status ? { status } : {},
+    };
 };
 
 const responseCodeMessage = (code) => {

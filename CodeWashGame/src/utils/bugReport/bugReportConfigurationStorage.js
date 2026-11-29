@@ -5,24 +5,44 @@ export const BUG_REPORT_CONFIGURATION_KEY = 'bugReportConfiguration_v1';
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const getAdapter = (storage) => (typeof storage.readJSON === 'function' ? storage : createStorageAdapter(storage));
+const getValidationMessage = (translate, key, fallback) =>
+    typeof translate === 'function' ? translate(key) : fallback;
 
-const validateContact = (source, errors) => {
+const validateContact = (source, errors, translate) => {
     if (source.contact === undefined) return '';
     if (typeof source.contact !== 'string') {
-        errors.push('Enter a valid contact email address.');
+        errors.push(
+            getValidationMessage(
+                translate,
+                'settings.bug.validation.invalidContact',
+                'Enter a valid contact email address.',
+            ),
+        );
         return '';
     }
     const contact = source.contact.trim();
     if (contact && (contact.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact))) {
-        errors.push('Enter a valid contact email address.');
+        errors.push(
+            getValidationMessage(
+                translate,
+                'settings.bug.validation.invalidContact',
+                'Enter a valid contact email address.',
+            ),
+        );
     }
     return contact;
 };
 
-const validateEndpoint = (source, errors) => {
+const validateEndpoint = (source, errors, translate) => {
     if (source.endpoint === undefined) return '';
     if (typeof source.endpoint !== 'string') {
-        errors.push('Use an HTTP(S) endpoint without embedded credentials.');
+        errors.push(
+            getValidationMessage(
+                translate,
+                'settings.bug.validation.invalidEndpoint',
+                'Use an HTTP(S) endpoint without embedded credentials.',
+            ),
+        );
         return '';
     }
     const endpoint = source.endpoint.trim();
@@ -35,19 +55,31 @@ const validateEndpoint = (source, errors) => {
             parsedEndpoint.password ||
             endpoint.length > 2048
         ) {
-            errors.push('Use an HTTP(S) endpoint without embedded credentials.');
+            errors.push(
+                getValidationMessage(
+                    translate,
+                    'settings.bug.validation.invalidEndpoint',
+                    'Use an HTTP(S) endpoint without embedded credentials.',
+                ),
+            );
         }
     } catch {
-        errors.push('Use an HTTP(S) endpoint without embedded credentials.');
+        errors.push(
+            getValidationMessage(
+                translate,
+                'settings.bug.validation.invalidEndpoint',
+                'Use an HTTP(S) endpoint without embedded credentials.',
+            ),
+        );
     }
     return endpoint;
 };
 
-export const validateBugReportConfiguration = (configuration) => {
+export const validateBugReportConfiguration = (configuration, translate) => {
     const source = isRecord(configuration) ? configuration : {};
     const errors = [];
-    const contact = validateContact(source, errors);
-    const endpoint = validateEndpoint(source, errors);
+    const contact = validateContact(source, errors, translate);
+    const endpoint = validateEndpoint(source, errors, translate);
     return { value: { contact, endpoint }, errors };
 };
 
@@ -68,8 +100,8 @@ export const loadBugReportConfiguration = ({ storage = browserStorage, defaults 
     return { ...defaults, ...result.value };
 };
 
-export const saveBugReportConfiguration = (configuration, storage = browserStorage) => {
-    const result = validateBugReportConfiguration(configuration);
+export const saveBugReportConfiguration = (configuration, storage = browserStorage, translate) => {
+    const result = validateBugReportConfiguration(configuration, translate);
     if (result.errors.length > 0) {
         throw new TypeError(`Invalid bug report configuration: ${result.errors.join(' ')}`);
     }

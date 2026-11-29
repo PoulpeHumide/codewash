@@ -11,9 +11,11 @@ import {
     getSkillMobAppearance,
 } from '../../utils/skillCardPresentation';
 import useSkillCardMiniGames from '../../hooks/minigames/useSkillCardMiniGames';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 const SkillCard = ({
     config,
+    themeId = 'minecraft',
     data,
     themeData,
     isCenter,
@@ -35,6 +37,7 @@ const SkillCard = ({
     borderColor,
     bossHealing,
 }) => {
+    const { t } = useTranslation();
     const miniGames = useSkillCardMiniGames({
         config,
         challenge,
@@ -54,8 +57,14 @@ const SkillCard = ({
     const { borderClass, levelTextColor } = getSkillLevelStyle(data.level);
     const { appliedBorderEffect, borderStyle } = getSelectedBorderStyle(isCenter, selectedBorder, borderColor);
 
-    const skillThemeConfig = themeData.skills[config.id] || {};
-    const skillName = skillThemeConfig.name || config.name;
+    const localizedConfig = {
+        ...config,
+        name: t(`skill.${config.id}.name`),
+        fantasyName: t(`skill.${config.id}.fantasyName`),
+        actionName: t(`skill.${config.id}.actionName`),
+        taskDescription: t(`skill.${config.id}.taskDescription`),
+    };
+    const skillName = t(`themeSkill.${themeId}.${config.id}`);
     const { mobSrc, displayMobName } = getSkillMobAppearance(
         config.id,
         mobName,
@@ -70,7 +79,7 @@ const SkillCard = ({
 
     const cardContent = (
         <SkillCardFrame
-            config={config}
+            config={localizedConfig}
             data={data}
             difficulty={difficulty}
             themeData={themeData}
@@ -107,7 +116,7 @@ const SkillCard = ({
         <>
             {isBattlingCenter ? (
                 <BattleOverlay
-                    config={config}
+                    config={localizedConfig}
                     displayMobName={displayMobNameWithAura}
                     skillName={skillName}
                     levelTextColor={levelTextColor}

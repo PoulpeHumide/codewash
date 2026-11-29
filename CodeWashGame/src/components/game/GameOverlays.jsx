@@ -5,8 +5,10 @@ import SafeImage from '../ui/SafeImage';
 import useManagedTimers from '../../hooks/minigames/useManagedTimers';
 import { systemClock, systemRandom, systemTimers } from '../../utils/systemEffects';
 import { useGameState } from '../../context/useGameState';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 export default function GameOverlays(props) {
+    const { t } = useTranslation();
     const {
         lootBox,
         achievementToast,
@@ -34,16 +36,26 @@ export default function GameOverlays(props) {
                             </div>
                             <div className="text-left">
                                 <h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">
-                                    LEVEL {lootBox.level} REACHED!
+                                    {t('battle.levelReached', { level: lootBox.level })}
                                 </h2>
-                                <p className="text-stone-300 text-sm">{lootBox.skillName}</p>
+                                <p className="text-stone-300 text-sm">
+                                    {lootBox.skillId ? t(`skill.${lootBox.skillId}.fantasyName`) : lootBox.skillName}
+                                </p>
                             </div>
                         </div>
                         <div className="text-right pl-8 border-l-2 border-stone-600 flex items-center gap-4">
-                            <SafeImage src={lootBox.img} alt="Badge" className="w-12 h-12 object-contain" />
+                            <SafeImage
+                                src={lootBox.img}
+                                alt={t('battle.badgeAlt')}
+                                className="w-12 h-12 object-contain"
+                            />
                             <div>
-                                <p className="text-stone-400 text-xs uppercase tracking-wider">Unlocked</p>
-                                <p className="text-2xl text-green-400 font-bold">{lootBox.item}</p>
+                                <p className="text-stone-400 text-xs uppercase tracking-wider">
+                                    {t('battle.unlocked')}
+                                </p>
+                                <p className="text-2xl text-green-400 font-bold">
+                                    {lootBox.itemKey ? t(lootBox.itemKey) : lootBox.item}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -64,10 +76,10 @@ export default function GameOverlays(props) {
                             className="text-8xl font-bold text-red-500 drop-shadow-[0_0_20px_rgba(255,0,0,0.8)]"
                             style={{ textShadow: '4px 4px 0 #000, -2px -2px 0 #000' }}
                         >
-                            YOU DIED
+                            {t('battle.died')}
                         </h1>
-                        <p className="text-2xl text-red-300 mt-4">Level -1</p>
-                        <p className="text-lg text-stone-400 mt-2">Take a moment to rest...</p>
+                        <p className="text-2xl text-red-300 mt-4">{t('battle.deathLevel')}</p>
+                        <p className="text-lg text-stone-400 mt-2">{t('battle.rest')}</p>
                     </div>
                 </div>
             )}
@@ -79,9 +91,9 @@ export default function GameOverlays(props) {
                             className="text-6xl font-bold text-green-400 drop-shadow-[0_0_20px_rgba(0,255,0,0.8)]"
                             style={{ textShadow: '4px 4px 0 #000' }}
                         >
-                            LEVEL RESTORED!
+                            {t('battle.levelRestored')}
                         </h1>
-                        <p className="text-2xl text-yellow-400 mt-4">Welcome back, hero!</p>
+                        <p className="text-2xl text-yellow-400 mt-4">{t('battle.welcomeBack')}</p>
                     </div>
                 </div>
             )}

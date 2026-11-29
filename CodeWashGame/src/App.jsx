@@ -39,8 +39,10 @@ import { applyTriviaGameResult } from './services/trivia/triviaProgression';
 import { isSpeechRecognitionSupported } from './utils/speechRecognition';
 import { systemClock, systemRandom, systemTimers } from './utils/systemEffects';
 import { attachRuntimeErrorCapture } from './utils/diagnostics/diagnosticLog';
+import { useTranslation } from './i18n/useTranslation.js';
 
 const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers, speechRecognitionFactory } = {}) => {
+    const { t } = useTranslation();
     const { scheduleTimeout } = useManagedTimers(true, timers);
     const {
         currentProfile,
@@ -156,7 +158,7 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
             }
             // Patterns: Simon Says - no challenge data needed, handled in SkillCard
             if (type === 'patterns') {
-                return { type: 'patterns', question: 'Simon Says!', answer: 'WIN' };
+                return { type: 'patterns', question: t('challenge.simonSays'), answer: 'WIN' };
             }
             // Reading: Use difficulty-based word selection
             if (type === 'reading') {
@@ -170,18 +172,18 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
                 const answer = wordData.displayName.toUpperCase();
                 return {
                     type,
-                    question: 'Spell it!',
+                    question: t('challenge.spellEnglishWord'),
                     answer,
                     images: [wordData.image],
                     displayName: wordData.displayName,
                 };
             }
             // Memory: No specific challenge data, handled in SkillCard
-            if (type === 'memory') return { type: 'memory', question: 'Find Pairs!', answer: 'WIN' };
+            if (type === 'memory') return { type: 'memory', question: t('challenge.findPairs'), answer: 'WIN' };
             // Cleaning: Manual task
-            return { type: 'manual', question: 'Task Complete?', answer: 'yes' };
+            return { type: 'manual', question: t('challenge.taskComplete'), answer: 'yes' };
         },
-        [random],
+        [random, t],
     );
 
     // Regenerate challenge when difficulty or level changes during active battle
@@ -314,14 +316,16 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
                 const triviaConfig = getGameDefinition('trivia').skill;
                 setLootBox({
                     level: milestone.level,
+                    skillId: 'trivia',
                     skillName: triviaConfig.fantasyName,
-                    item: 'New Rank!',
+                    item: t('battle.newRank'),
+                    itemKey: 'battle.newRank',
                     img: BASE_ASSETS.badges.Wood,
                 });
                 playNotification();
             }
         },
-        [checkAchievements, setLootBox, setSkills, setStats, skills, stats],
+        [checkAchievements, setLootBox, setSkills, setStats, skills, stats, t],
     );
 
     const startBattle = useCallback(
@@ -540,6 +544,7 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
                 <GameChrome />
                 <SkillCarousel
                     currentThemeData={currentThemeData}
+                    activeTheme={activeTheme}
                     setSelectedIndex={setSelectedIndex}
                     isDragging={isDragging}
                     battlingSkillId={battlingSkillId}
