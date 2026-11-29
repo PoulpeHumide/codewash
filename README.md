@@ -55,6 +55,10 @@ Le contact et l'endpoint peuvent aussi être remplacés sur un appareil depuis *
 
 Un endpoint doit accepter une requête `POST` `multipart/form-data` avec le champ texte `report` (JSON) et zéro ou plusieurs champs `attachments`. Il doit répondre avec un statut 2xx et, facultativement, un JSON `{ "id": "..." }` (ou `204 No Content`). Le navigateur n'envoie pas de cookies d'authentification avec ce transport; le serveur doit autoriser l'origine de l'application par CORS.
 
+## Mini-jeu Trivia
+
+L'icône cerveau en bas de l'écran ouvre une partie de questions à choix multiples. Avec une connexion Internet, le jeu récupère des questions publiques auprès d'Open Trivia DB; en cas d'indisponibilité ou de limitation de l'API, il utilise automatiquement son jeu de questions local. Le jeu ne transmet aucune donnée de profil et reste indépendant des sauvegardes, niveaux et succès jusqu'à la mission _New game+_. Les réponses sont accessibles à la souris ou avec les touches `1` à `4`, puis `Entrée` pour continuer.
+
 ## Tester et mesurer
 
 Toutes les commandes se lancent depuis `CodeWashGame/` :
