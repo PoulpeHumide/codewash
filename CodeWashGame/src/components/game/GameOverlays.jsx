@@ -4,21 +4,23 @@ import AchievementToast from '../ui/AchievementToast';
 import SafeImage from '../ui/SafeImage';
 import useManagedTimers from '../../hooks/minigames/useManagedTimers';
 import { systemClock, systemRandom, systemTimers } from '../../utils/systemEffects';
+import { useGameState } from '../../context/useGameState';
 
-export default function GameOverlays({
-    lootBox,
-    achievementToast,
-    showDeathOverlay,
-    showLevelRestored,
-    battlingSkillId,
-    handlePhantomLevelAward,
-    setStats,
-    checkAchievements,
-    skills,
-    clock = systemClock,
-    random = systemRandom,
-    timers = systemTimers,
-}) {
+export default function GameOverlays(props) {
+    const {
+        lootBox,
+        achievementToast,
+        showDeathOverlay,
+        showLevelRestored,
+        battlingSkillId,
+        handlePhantomLevelAward,
+        setStats,
+        checkAchievements,
+        skills,
+        clock = systemClock,
+        random = systemRandom,
+        timers = systemTimers,
+    } = { ...props, ...useGameState() };
     const { scheduleTimeout } = useManagedTimers(true, timers);
 
     return (

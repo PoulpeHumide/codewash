@@ -5,6 +5,7 @@ import GlobalStyles from './components/ui/GlobalStyles';
 import GameChrome from './components/game/GameChrome';
 import SkillCarousel from './components/game/SkillCarousel';
 import GameOverlays from './components/game/GameOverlays';
+import { GameStateProvider } from './context/GameStateProvider';
 import useSpeechRecognition from './hooks/useSpeechRecognition';
 import useProfileState from './hooks/useProfileState';
 import useCombatActions from './hooks/useCombatActions';
@@ -387,6 +388,75 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         return combatSkillAuras[skillConfig.id] || null;
     };
 
+    const gameState = {
+        playerHealth,
+        isMenuOpen,
+        setIsMenuOpen,
+        isSettingsOpen,
+        setIsSettingsOpen,
+        isCosmeticsOpen,
+        setIsCosmeticsOpen,
+        isResetOpen,
+        setIsResetOpen,
+        isBugReportOpen,
+        setIsBugReportOpen,
+        isFullscreen,
+        toggleFullscreen,
+        activeTheme,
+        handleThemeChange,
+        selectedBorder,
+        handleBorderChange,
+        borderColor,
+        setBorderColor,
+        unlockedBorders,
+        unlockedAchievements,
+        handleReset,
+        bgmVol,
+        setBgmVol,
+        sfxVol,
+        setSfxVolState,
+        currentProfile,
+        handleSwitchProfile,
+        profileNames,
+        handleRenameProfile,
+        getProfileStats,
+        parentStatus,
+        handleParentVerified,
+        skills,
+        stats,
+        bugReportContext: { theme: activeTheme, gameState: { skills, stats } },
+        battlingSkillId,
+        endBattle,
+        currentThemeData,
+        selectedIndex,
+        setSelectedIndex,
+        isDragging,
+        handleDragStart,
+        handleDragMove,
+        handleDragEnd,
+        getVisibleItems,
+        getAuraForSkill,
+        challengeData,
+        isListening,
+        spokenText,
+        damageNumbers,
+        startBattle,
+        handleSuccessHit,
+        toggleMicListener,
+        setSkillDifficulty,
+        bossHealing,
+        lootBox,
+        achievementToast,
+        showDeathOverlay,
+        showLevelRestored,
+        handlePhantomLevelAward,
+        setStats,
+        checkAchievements,
+        clock,
+        random,
+        timers,
+    };
+
     return (
         <div
             className="min-h-screen overflow-hidden relative flex flex-col bg-cover bg-center bg-no-repeat font-sans text-stone-100"
@@ -394,91 +464,11 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         >
             <GlobalStyles />
             <div className="absolute inset-0 bg-black/30 pointer-events-none z-0"></div>
-            <GameChrome
-                {...{
-                    playerHealth,
-                    isMenuOpen,
-                    setIsMenuOpen,
-                    isSettingsOpen,
-                    setIsSettingsOpen,
-                    isCosmeticsOpen,
-                    setIsCosmeticsOpen,
-                    isResetOpen,
-                    setIsResetOpen,
-                    isBugReportOpen,
-                    setIsBugReportOpen,
-                    isFullscreen,
-                    toggleFullscreen,
-                    activeTheme,
-                    handleThemeChange,
-                    selectedBorder,
-                    handleBorderChange,
-                    borderColor,
-                    setBorderColor,
-                    unlockedBorders,
-                    unlockedAchievements,
-                    handleReset,
-                    bgmVol,
-                    setBgmVol,
-                    sfxVol,
-                    setSfxVolState,
-                    currentProfile,
-                    handleSwitchProfile,
-                    profileNames,
-                    handleRenameProfile,
-                    getProfileStats,
-                    parentStatus,
-                    handleParentVerified,
-                    skills,
-                    stats,
-                    bugReportContext: { theme: activeTheme, gameState: { skills, stats } },
-                    battlingSkillId,
-                    endBattle,
-                }}
-            />
-            <SkillCarousel
-                {...{
-                    currentThemeData,
-                    selectedIndex,
-                    setSelectedIndex,
-                    isDragging,
-                    battlingSkillId,
-                    handleDragStart,
-                    handleDragMove,
-                    handleDragEnd,
-                    getVisibleItems,
-                    skills,
-                    getAuraForSkill,
-                    challengeData,
-                    isListening,
-                    spokenText,
-                    damageNumbers,
-                    startBattle,
-                    endBattle,
-                    handleSuccessHit,
-                    toggleMicListener,
-                    setSkillDifficulty,
-                    selectedBorder,
-                    borderColor,
-                    bossHealing,
-                }}
-            />
-            <GameOverlays
-                {...{
-                    lootBox,
-                    achievementToast,
-                    showDeathOverlay,
-                    showLevelRestored,
-                    battlingSkillId,
-                    handlePhantomLevelAward,
-                    setStats,
-                    checkAchievements,
-                    skills,
-                    clock,
-                    random,
-                    timers,
-                }}
-            />
+            <GameStateProvider value={gameState}>
+                <GameChrome />
+                <SkillCarousel />
+                <GameOverlays />
+            </GameStateProvider>
         </div>
     );
 };

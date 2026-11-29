@@ -2,6 +2,7 @@ import { getMobForSkill } from '../../utils/gameUtils';
 import { playActionCardLeft, playActionCardRight } from '../../utils/soundManager';
 import SafeImage from '../ui/SafeImage';
 import SkillCard from '../skills/SkillCard';
+import { useGameState } from '../../context/useGameState';
 
 const getVerticalOffset = (offset) => {
     if (offset === 0) return -55;
@@ -43,30 +44,31 @@ const handleCardClick = (offset, battlingSkillId, setSelectedIndex) => {
     }
 };
 
-export default function SkillCarousel({
-    currentThemeData,
-    setSelectedIndex,
-    isDragging,
-    battlingSkillId,
-    handleDragStart,
-    handleDragMove,
-    handleDragEnd,
-    getVisibleItems,
-    skills,
-    getAuraForSkill,
-    challengeData,
-    isListening,
-    spokenText,
-    damageNumbers,
-    startBattle,
-    endBattle,
-    handleSuccessHit,
-    toggleMicListener,
-    setSkillDifficulty,
-    selectedBorder,
-    borderColor,
-    bossHealing,
-}) {
+export default function SkillCarousel(props) {
+    const {
+        currentThemeData,
+        setSelectedIndex,
+        isDragging,
+        battlingSkillId,
+        handleDragStart,
+        handleDragMove,
+        handleDragEnd,
+        getVisibleItems,
+        skills,
+        getAuraForSkill,
+        challengeData,
+        isListening,
+        spokenText,
+        damageNumbers,
+        startBattle,
+        endBattle,
+        handleSuccessHit,
+        toggleMicListener,
+        setSkillDifficulty,
+        selectedBorder,
+        borderColor,
+        bossHealing,
+    } = { ...props, ...useGameState() };
     return (
         <main className="flex-1 relative flex flex-col items-center justify-center w-full">
             <div className="z-10 relative mb-[-30px] md:mb-[-50px] pointer-events-none opacity-90">

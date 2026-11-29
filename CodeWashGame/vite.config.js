@@ -10,7 +10,7 @@ export default defineConfig({
         include: ['src/**/*.test.{js,jsx}'],
         coverage: {
             provider: 'v8',
-            include: ['src/**/*.{js,jsx}'],
+            include: ['src/**/*.{js,jsx}', 'electron/**/*.cjs'],
             exclude: ['src/**/*.test.{js,jsx}', 'src/main.jsx'],
             reporter: ['text-summary', 'text', 'lcov', 'json-summary'],
             reportsDirectory: 'coverage',
@@ -25,6 +25,11 @@ export default defineConfig({
                 'src/utils/{gameUtils,achievementUtils,mobDisplayUtils}.js': {
                     lines: 95,
                     statements: 95,
+                    functions: 100,
+                },
+                'electron/**/*.cjs': {
+                    lines: 100,
+                    statements: 100,
                     functions: 100,
                 },
             },
