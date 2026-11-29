@@ -114,6 +114,12 @@ describe('useProfileState', () => {
             'Obsidian',
             'Star',
         ]);
-        expect(result.current.unlockedAchievements).toEqual(['speed_demon', 'full_set']);
+        expect(result.current.unlockedAchievements).toEqual([
+            'combined_levels',
+            'level_up',
+            'speed_demon',
+            'badge_collector',
+            'full_set',
+        ]);
     });
 });

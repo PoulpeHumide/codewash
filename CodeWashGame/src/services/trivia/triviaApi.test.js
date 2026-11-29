@@ -46,6 +46,17 @@ describe('trivia API client', () => {
         expect(random).toHaveBeenCalledTimes(3);
     });
 
+    it('requests the selected question difficulty when provided', async () => {
+        const fetchImpl = vi.fn().mockResolvedValue(createResponse({ response_code: 0, results: [createQuestion()] }));
+
+        await fetchTriviaQuestions({ amount: 1, difficulty: 'hard', fetchImpl, random: () => 0 });
+
+        expect(fetchImpl.mock.calls[0][0]).toContain('difficulty=hard');
+        await expect(
+            fetchTriviaQuestions({ amount: 1, difficulty: 'impossible', fetchImpl, random: () => 0 }),
+        ).rejects.toThrow(/difficulty/i);
+    });
+
     it('uses the offline set and explains a rate-limited response', async () => {
         const fetchImpl = vi.fn().mockResolvedValue(createResponse({ response_code: 5, results: [] }));
 
@@ -55,6 +66,17 @@ describe('trivia API client', () => {
         expect(result.message).toMatch(/rate limit/i);
         expect(result.questions).toHaveLength(1);
         expect(result.questions[0].answers).toHaveLength(4);
+    });
+
+    it('keeps offline question labels aligned with the selected difficulty', async () => {
+        const result = await fetchTriviaQuestions({
+            amount: 1,
+            difficulty: 'hard',
+            fetchImpl: null,
+            random: () => 0,
+        });
+
+        expect(result.questions[0].difficulty).toBe('hard');
     });
 
     it('supports injected offline questions and rejects an invalid fallback set explicitly', async () => {

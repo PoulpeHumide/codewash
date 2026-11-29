@@ -31,8 +31,16 @@ describe('game data public contract', () => {
         );
     });
 
-    it('keeps standalone Trivia outside the tracked skill catalog', () => {
-        expect(gameData.SKILL_DATA.map(({ id }) => id)).not.toContain('trivia');
+    it('registers Trivia alongside the existing tracked games', () => {
+        expect(gameData.SKILL_DATA.map(({ id }) => id)).toEqual([
+            'reading',
+            'math',
+            'writing',
+            'cleaning',
+            'memory',
+            'patterns',
+            'trivia',
+        ]);
     });
 
     it('preserves the schemas and representative game data', () => {
@@ -98,7 +106,7 @@ describe('game data public contract', () => {
                     theme.style.backgroundImage &&
                     theme.assets.logo &&
                     theme.assets.cardBack &&
-                    Object.keys(theme.skills).length === 6,
+                    Object.keys(theme.skills).length === 7,
             ),
         ).toBe(true);
         expect(BADGE_TIERS.map(({ level }) => level)).toEqual([20, 40, 60, 80, 100, 120, 140, 160]);
@@ -124,6 +132,7 @@ describe('game data public contract', () => {
             'cleaning',
             'memory',
             'patterns',
+            'trivia',
         ]);
         SKILL_DATA.forEach((skill) => {
             expect(skill).toEqual(

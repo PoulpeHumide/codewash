@@ -74,6 +74,7 @@ const createProps = () => ({
     skills: {},
     stats: {},
     bugReportContext: { theme: 'minecraft', gameState: { skills: {}, stats: {} } },
+    triviaDifficulty: 'easy',
     battlingSkillId: 'math',
     endBattle: vi.fn(),
 });

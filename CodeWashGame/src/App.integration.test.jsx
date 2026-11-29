@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { cleanup, fireEvent, render, screen, within, act } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within, act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { getReadingWord } from './utils/gameUtils';
@@ -89,9 +89,11 @@ describe('save loading and persistence', () => {
         expect(saved.theme).toBe('pokemon');
         expect(saved.skills.math).toMatchObject({ level: 4, xp: 25, difficulty: 2 });
         expect(saved.skills.reading).toMatchObject({ level: 1, xp: 0, earnedBadges: [] });
+        expect(saved.skills.trivia).toMatchObject({ level: 1, xp: 0, earnedBadges: [] });
         expect(saved.stats).toMatchObject({
             totalMobsDefeated: 3,
             totalBossesDefeated: 0,
+            triviaGamesCompleted: 0,
             loginDates: [expect.any(String)],
         });
         expect(localStorage.getItem('currentProfile_v1')).toBe('1');
@@ -149,6 +151,7 @@ describe('combat characterization', () => {
             mobHealth: 60,
             mobMaxHealth: 60,
         });
+
         expect(readProfile(1).stats).toMatchObject({
             totalMobsDefeated: 1,
             battlesThisSession: 1,
@@ -177,6 +180,65 @@ describe('combat characterization', () => {
             recoveryDifficulty: 1,
         });
         vi.useRealTimers();
+    });
+});
+
+describe('Trivia progression integration', () => {
+    it('records quiz results in skill XP, achievements, and the compatible profile save', async () => {
+        localStorage.setItem(
+            'heroSkills_v23_p1',
+            JSON.stringify({
+                skills: {
+                    reading: { level: 2, xp: 0, difficulty: 1 },
+                    math: { level: 1, xp: 0, difficulty: 1 },
+                    writing: { level: 1, xp: 0, difficulty: 1 },
+                    cleaning: { level: 1, xp: 0, difficulty: 1 },
+                    memory: { level: 1, xp: 0, difficulty: 1 },
+                    patterns: { level: 1, xp: 0, difficulty: 1 },
+                },
+                stats: { totalMobsDefeated: 2 },
+            }),
+        );
+        const questions = Array.from({ length: 10 }, (_, index) => ({
+            category: 'Test',
+            difficulty: 'easy',
+            question: `Trivia question ${index + 1}`,
+            correct_answer: `Correct answer ${index + 1}`,
+            incorrect_answers: ['Wrong A', 'Wrong B', 'Wrong C'],
+        }));
+        const fetchImpl = vi.fn().mockResolvedValue({
+            ok: true,
+            json: vi.fn().mockResolvedValue({ response_code: 0, results: questions }),
+        });
+        vi.stubGlobal('fetch', fetchImpl);
+        const { container } = render(<App random={() => 0} />);
+
+        const carouselNext = container.querySelectorAll('main > button')[1];
+        for (let index = 0; index < 6; index += 1) fireEvent.click(carouselNext);
+        fireEvent.click(screen.getByRole('button', { name: 'Play Trivia!' }));
+
+        expect(await screen.findByText('Trivia question 1')).not.toBeNull();
+        for (let index = 0; index < questions.length; index += 1) {
+            fireEvent.click(
+                await screen.findByRole('button', {
+                    name: new RegExp(`Answer Correct answer ${index + 1}`),
+                }),
+            );
+            fireEvent.click(screen.getByRole('button', { name: index === 9 ? 'Finish game' : 'Next question' }));
+        }
+
+        await waitFor(() => {
+            expect(readProfile(1).skills.trivia.level).toBe(2);
+            expect(readProfile(1).stats).toMatchObject({
+                totalMobsDefeated: 2,
+                triviaGamesCompleted: 1,
+                triviaQuestionsAnswered: 10,
+                triviaCorrectAnswers: 10,
+                triviaBestStreak: 10,
+                triviaPerfectGames: 1,
+            });
+        });
+        expect(fetchImpl).toHaveBeenCalledOnce();
     });
 });
 

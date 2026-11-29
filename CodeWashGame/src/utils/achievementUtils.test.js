@@ -13,8 +13,16 @@ import {
     isAchievementUnlocked,
     recordLoginDate,
 } from './achievementUtils';
+import { ACHIEVEMENTS } from '../constants/achievements';
 
 const skillsAt = (...levels) => Object.fromEntries(levels.map((level, i) => [`skill${i}`, { level }]));
+const registeredSkillsAt = (...levels) =>
+    Object.fromEntries(
+        ['reading', 'math', 'writing', 'cleaning', 'memory', 'patterns', 'trivia'].map((id, index) => [
+            id,
+            { level: levels[index] },
+        ]),
+    );
 
 afterEach(() => {
     vi.useRealTimers();
@@ -36,6 +44,11 @@ describe('default stats', () => {
             battlesThisSession: 0,
             loginDates: [],
             perfectMemoryGames: 0,
+            triviaGamesCompleted: 0,
+            triviaQuestionsAnswered: 0,
+            triviaCorrectAnswers: 0,
+            triviaBestStreak: 0,
+            triviaPerfectGames: 0,
             achievementsUnlocked: [],
         });
     });
@@ -58,6 +71,18 @@ describe('unlock checks', () => {
 
     it('treats unknown achievements as locked', () => {
         expect(isAchievementUnlocked('does_not_exist', {}, {})).toBe(false);
+    });
+
+    it('unlocks Trivia achievements from persisted game statistics and skill levels', () => {
+        expect(isAchievementUnlocked('trivia_first_game', {}, {})).toBe(false);
+        expect(isAchievementUnlocked('trivia_first_game', { triviaGamesCompleted: 1 }, {})).toBe(true);
+        expect(isAchievementUnlocked('trivia_streak', { triviaBestStreak: 5 }, {})).toBe(true);
+        expect(isAchievementUnlocked('trivia_perfect', { triviaPerfectGames: 1 }, {})).toBe(true);
+        expect(isAchievementUnlocked('trivia_mastery', {}, { trivia: { level: 5 } })).toBe(true);
+        expect(getCurrentTier('trivia_mastery', {}, { trivia: { level: 10 } })).toBe(1);
+        expect(ACHIEVEMENTS.skill_mastery.getProgressText({}, registeredSkillsAt(4, 4, 4, 4, 4, 4, 4))).toBe(
+            '7/7 skills at level 4+',
+        );
     });
 
     it('keeps tracked progression checks safe without a Trivia skill or achievement', () => {
@@ -94,7 +119,7 @@ describe('tiers', () => {
     });
 
     it('uses the lowest skill level for skill mastery and the sum for combined levels', () => {
-        const skills = skillsAt(45, 20, 60);
+        const skills = registeredSkillsAt(25, 20, 22, 20, 20, 20, 20);
         expect(getCurrentTier('skill_mastery', {}, skills)).toBe(0);
         expect(getCurrentTier('combined_levels', {}, skills)).toBe(0);
     });

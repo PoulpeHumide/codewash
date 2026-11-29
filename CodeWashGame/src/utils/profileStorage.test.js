@@ -32,11 +32,12 @@ describe('profile storage compatibility', () => {
         expect(skills.patterns.patternMob).toBeTruthy();
     });
 
-    it('keeps standalone Trivia out of saved levels and tracked achievements', () => {
+    it('hydrates Trivia into existing saves and includes it in tracked progression', () => {
         const skills = loadSkills(1);
         const trackedSkillIds = SKILL_DATA.map(({ id }) => id);
 
         expect(Object.keys(skills)).toEqual(trackedSkillIds);
+        expect(skills.trivia).toMatchObject({ level: 1, xp: 0, difficulty: 1, earnedBadges: [] });
         expect(getProfileStats(1, skills).totalLevel).toBe(trackedSkillIds.length);
         expect(isAchievementUnlocked('level_up', getDefaultStats(), skills)).toBe(false);
         expect(isAchievementUnlocked('combined_levels', getDefaultStats(), skills)).toBe(false);
@@ -163,7 +164,7 @@ describe('profile storage compatibility', () => {
             'heroSkills_v23',
             JSON.stringify({ skills: { reading: { level: 5 }, math: { level: 2 }, missing: null }, theme: 'pokemon' }),
         );
-        expect(getProfileStats(1)).toMatchObject({ totalLevel: 7, highestLevel: 5, theme: 'pokemon' });
+        expect(getProfileStats(1)).toMatchObject({ totalLevel: 12, highestLevel: 5, theme: 'pokemon' });
 
         const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
         localStorage.setItem('heroSkills_v23_p2', '{broken');

@@ -96,6 +96,37 @@ describe('TriviaGame', () => {
         expect(fetchImpl).toHaveBeenCalledOnce();
     });
 
+    it('reports a completed run once with its score and best streak', async () => {
+        const onGameComplete = vi.fn();
+        const oneQuestion = [questions[0]];
+        render(
+            <TriviaGame
+                fetchImpl={createFetch(oneQuestion)}
+                random={() => 0}
+                onClose={vi.fn()}
+                onGameComplete={onGameComplete}
+            />,
+        );
+
+        expect(await screen.findByText(oneQuestion[0].question)).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: /answer mars/i }));
+        fireEvent.click(screen.getByRole('button', { name: 'Finish game' }));
+
+        expect(await screen.findByRole('heading', { name: 'Trivia complete!' })).toBeTruthy();
+        expect(onGameComplete).toHaveBeenCalledOnce();
+        expect(onGameComplete).toHaveBeenCalledWith({
+            score: 1,
+            totalQuestions: 1,
+            bestStreak: 1,
+            difficulty: 'easy',
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+        fireEvent.click(screen.getByRole('button', { name: /answer mars/i }));
+        fireEvent.click(screen.getByRole('button', { name: 'Finish game' }));
+        await waitFor(() => expect(onGameComplete).toHaveBeenCalledTimes(2));
+    });
+
     it('supports number and enter keys, shows offline fallback, and closes with Escape', async () => {
         const fetchImpl = vi.fn().mockRejectedValue(new Error('network down'));
         const onClose = vi.fn();

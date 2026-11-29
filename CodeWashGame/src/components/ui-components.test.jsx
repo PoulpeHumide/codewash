@@ -289,6 +289,7 @@ describe('achievement and cosmetics drawers', () => {
                 setBorderColor={setBorderColor}
                 unlockedBorders={unlockedBorders}
                 unlockedAchievements={unlockedAchievements}
+                unlockedCollectibles={['trivia-crown', 'trivia-perfect']}
             />,
         );
 
@@ -316,6 +317,10 @@ describe('achievement and cosmetics drawers', () => {
         expect(liveWire.disabled).toBe(false);
         fireEvent.click(liveWire);
         expect(setSelectedBorder).toHaveBeenCalledWith('livewire');
+        const triviaCrown = screen.getByText('Quiz Crown').closest('button');
+        expect(triviaCrown.disabled).toBe(false);
+        fireEvent.click(triviaCrown);
+        expect(setSelectedBorder).toHaveBeenCalledWith('trivia-crown');
 
         rerender(
             <CosmeticsDrawer
@@ -328,9 +333,11 @@ describe('achievement and cosmetics drawers', () => {
                 setBorderColor={setBorderColor}
                 unlockedBorders={[]}
                 unlockedAchievements={[]}
+                unlockedCollectibles={[]}
             />,
         );
         expect(screen.getByText('Copper').closest('button').disabled).toBe(true);
         expect(screen.getByText('Live Wire').closest('button').disabled).toBe(true);
+        expect(screen.getByText('Quiz Crown').closest('button').disabled).toBe(true);
     });
 });

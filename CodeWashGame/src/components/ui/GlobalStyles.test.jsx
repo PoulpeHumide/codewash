@@ -24,9 +24,11 @@ describe('GlobalStyles', () => {
         expect(style).not.toBeNull();
         expect(style.textContent).toBe(stylesheet);
         expect(createHash('sha256').update(style.textContent).digest('hex')).toBe(
-            'a2947e7c29867fbe491199db2f9f2ee6a6bb19c397acd63da05a56868000925f',
+            'c56b4eeb6ba3f5776961b98b56abdbc475ed45df817a4740c32c2e3defa33422',
         );
         expect(stylesheet).toContain('@keyframes border-crystal');
+        expect(stylesheet).toContain('.border-effect-trivia-crown');
+        expect(stylesheet).toContain('.border-effect-trivia-perfect');
         expect(stylesheet).toContain(".mob-with-aura-container[data-aura='rainbow']::before");
         expect(stylesheet).toContain('var(--border-color, #ffd700)');
     });
