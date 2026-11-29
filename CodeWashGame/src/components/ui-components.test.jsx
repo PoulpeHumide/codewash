@@ -24,6 +24,8 @@ describe('reset confirmation modal', () => {
 
         rerender(<ResetModal isOpen onClose={onClose} onConfirm={onConfirm} />);
         const input = screen.getByRole('textbox');
+        fireEvent.click(input.parentElement);
+        expect(document.activeElement).toBe(input);
         fireEvent.change(input, { target: { value: 'wrong' } });
         fireEvent.submit(input.closest('form'));
         expect(screen.getByText('Please type DELETE to confirm.')).not.toBeNull();
@@ -168,8 +170,17 @@ describe('display modals and achievement toasts', () => {
         expect(document.body.textContent).not.toContain('What is this?');
 
         rerender(<ParentalVerificationModal isOpen onClose={onClose} onVerified={vi.fn()} />);
+        const answer = screen.getByRole('textbox');
+        fireEvent.click(answer.parentElement);
+        expect(document.activeElement).toBe(answer);
         fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
         expect(screen.getByText('Incorrect answer. Try again!')).not.toBeNull();
+        fireEvent.change(answer, { target: { value: 'FLOPPYDISK' } });
+        const onVerified = vi.fn();
+        rerender(<ParentalVerificationModal isOpen onClose={onClose} onVerified={onVerified} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+        expect(onVerified).toHaveBeenCalledOnce();
+        expect(screen.queryByText('Incorrect answer. Try again!')).toBeNull();
         fireEvent.click(screen.getAllByRole('button')[0]);
         expect(onClose).toHaveBeenCalledOnce();
     });
@@ -287,9 +298,15 @@ describe('achievement and cosmetics drawers', () => {
         const pickerBorder = screen
             .getAllByRole('button')
             .find((button) => button.textContent.includes('Customizable eternal glow'));
+        const copperBorder = screen.getByText('Copper').closest('button');
+        fireEvent.click(copperBorder);
+        expect(setSelectedBorder).toHaveBeenCalledWith('gradient');
+
         fireEvent.click(pickerBorder);
         const colorInput = container.querySelector('input[type="color"]');
         expect(colorInput).not.toBeNull();
+        fireEvent.click(colorInput);
+        expect(container.querySelector('input[type="color"]')).not.toBeNull();
         fireEvent.change(colorInput, { target: { value: '#abcdef' } });
         expect(setBorderColor).toHaveBeenCalledWith('#abcdef');
         fireEvent.click(pickerBorder);
