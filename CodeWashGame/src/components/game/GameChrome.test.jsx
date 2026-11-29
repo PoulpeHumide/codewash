@@ -121,6 +121,16 @@ describe('GameChrome', () => {
         expect(props.setIsMenuOpen).toHaveBeenCalledWith(false);
     });
 
+    it('offers the language selector directly on the main menu', () => {
+        render(<GameChrome {...createProps()} />);
+
+        const languageButton = screen.getByRole('button', { name: 'Language' });
+        expect(languageButton.title).toBe('Current language: English');
+        fireEvent.click(languageButton);
+        expect(screen.getByRole('group', { name: 'Choose a language' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: /Español/ })).toBeTruthy();
+    });
+
     it('opens the standalone Trivia game without changing profile state', async () => {
         const props = createProps();
         const fetchImpl = vi.fn().mockResolvedValue({

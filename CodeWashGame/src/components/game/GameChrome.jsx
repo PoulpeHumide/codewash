@@ -5,6 +5,7 @@ import { playClick } from '../../utils/soundManager';
 import { useGameState } from '../../context/useGameState';
 import { getGameDefinition } from '../../constants/gameRegistry';
 import { useTranslation } from '../../i18n/useTranslation.js';
+import LanguageSelector from '../../i18n/LanguageSelector.jsx';
 
 const CosmeticsDrawer = lazy(() => import('../drawers/CosmeticsDrawer'));
 const MenuDrawer = lazy(() => import('../drawers/MenuDrawer'));
@@ -276,6 +277,11 @@ export default function GameChrome(props) {
             >
                 <Brain size={48} className="text-yellow-300" />
             </button>
+            <LanguageSelector
+                variant="header"
+                className="absolute z-40"
+                style={{ bottom: '24px', right: 'calc(24px + 2 * (76px + 12px))' }}
+            />
 
             <BattleBackdrop battlingSkillId={battlingSkillId} endBattle={endBattle} />
         </>

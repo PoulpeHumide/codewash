@@ -31,4 +31,22 @@ describe('LanguageSelector', () => {
         expect(document.documentElement.lang).toBe('es');
         expect(options).toBeTruthy();
     });
+
+    it('renders an icon-only main-menu button whose list opens upward', () => {
+        render(
+            <I18nProvider>
+                <LanguageSelector variant="header" className="absolute" style={{ bottom: '24px' }} />
+            </I18nProvider>,
+        );
+
+        const trigger = screen.getByRole('button', { name: 'Language' });
+        expect(trigger.textContent).toBe('');
+        expect(trigger.title).toBe('Current language: English');
+        expect(trigger.parentElement.style.bottom).toBe('24px');
+
+        fireEvent.click(trigger);
+        expect(screen.getByRole('group', { name: 'Choose a language' }).className).toContain('bottom-full');
+        fireEvent.click(screen.getByRole('button', { name: /Español/ }));
+        expect(screen.getByRole('button', { name: 'Idioma' }).title).toBe('Idioma actual: Español');
+    });
 });
