@@ -58,14 +58,18 @@ export const getSelectedBorderStyle = (isCenter, selectedBorder, borderColor) =>
     return { appliedBorderEffect: `border-effect-${selectedBorder}`, borderStyle };
 };
 
-export const getSkillMobAppearance = (skillId, mobName, themeMobs) => {
-    if (skillId === 'memory') return { mobSrc: 'assets/skills/farm_icon.png', displayMobName: mobName };
-    if (skillId === 'cleaning') {
-        return {
-            mobSrc: CHEST_BLOCKS[mobName] || themeMobs[mobName] || BASE_ASSETS.axolotls.Pink,
-            displayMobName: mobName,
-        };
+const getCleaningMobAppearance = (mobName, themeMobs) => ({
+    mobSrc: CHEST_BLOCKS[mobName] || themeMobs[mobName] || BASE_ASSETS.axolotls.Pink,
+    displayMobName: mobName,
+});
+
+export const getSkillMobAppearance = (skillId, mobName, themeMobs, registeredAppearance) => {
+    if (registeredAppearance) {
+        return { mobSrc: registeredAppearance.img, displayMobName: registeredAppearance.name };
     }
+
+    if (skillId === 'memory') return { mobSrc: 'assets/skills/farm_icon.png', displayMobName: mobName };
+    if (skillId === 'cleaning') return getCleaningMobAppearance(mobName, themeMobs);
     const mobSrc = HOSTILE_MOBS[mobName] || BOSS_MOBS[mobName] || MINIBOSS_MOBS[mobName] || themeMobs[mobName];
     if (mobSrc) return { mobSrc, displayMobName: mobName };
     const displayMobName = 'Zombie';

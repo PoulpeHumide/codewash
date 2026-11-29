@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isAchievementUnlocked } from '../utils/achievementUtils';
+import { getAllAchievements } from '../constants/achievements';
 import { getProfileStats, getStorageKey, loadSkills, loadStats, loadTheme } from '../utils/profileStorage';
 import { browserStorage } from '../utils/storage/storageAdapter';
+import { getUnlockedGameCollectibles, LEVEL_COLLECTIBLES } from '../constants/gameRegistry';
 import {
     loadCurrentProfile,
     loadParentStatus,
@@ -10,8 +12,6 @@ import {
     saveParentStatus,
     saveProfileNames,
 } from '../utils/storage/profileRepository';
-
-const ACHIEVEMENT_IDS = ['speed_demon', 'world_ender', 'monster_manual', 'perfectionist', 'full_set'];
 
 export default function useProfileState() {
     const [currentProfile, setCurrentProfile] = useState(() => loadCurrentProfile(browserStorage));
@@ -42,34 +42,20 @@ export default function useProfileState() {
         browserStorage.setItem(`borderColor_p${currentProfile}`, borderColor);
     }, [selectedBorder, borderColor, currentProfile]);
 
-    const unlockedBorders = useMemo(() => {
-        const unlockedBadges = new Set();
-        const tierToBadge = ['Wood', 'Stone', 'Gold', 'Iron', 'Emerald', 'Diamond', 'Netherite', 'Obsidian'];
-
-        Object.values(skills).forEach((skill) => {
-            if (skill.earnedBadges && Array.isArray(skill.earnedBadges)) {
-                skill.earnedBadges.forEach((tier) => {
-                    if (tier >= 1 && tier <= 8) {
-                        unlockedBadges.add(tierToBadge[tier - 1]);
-                    }
-                });
-            }
-            if (skill.level >= 180) {
-                unlockedBadges.add('Star');
-            }
-        });
-        return Array.from(unlockedBadges);
-    }, [skills]);
-
     const unlockedAchievements = useMemo(() => {
-        const unlocked = [];
-        ACHIEVEMENT_IDS.forEach((id) => {
-            if (isAchievementUnlocked(id, stats, skills)) {
-                unlocked.push(id);
-            }
-        });
-        return unlocked;
+        return getAllAchievements()
+            .filter(({ id }) => isAchievementUnlocked(id, stats, skills))
+            .map(({ id }) => id);
     }, [stats, skills]);
+
+    const unlockedCollectibles = useMemo(
+        () => getUnlockedGameCollectibles(skills, unlockedAchievements),
+        [skills, unlockedAchievements],
+    );
+    const unlockedBorders = useMemo(
+        () => unlockedCollectibles.filter((id) => LEVEL_COLLECTIBLES.some((collectible) => collectible.id === id)),
+        [unlockedCollectibles],
+    );
 
     return {
         currentProfile,
@@ -90,6 +76,7 @@ export default function useProfileState() {
         setBorderColor,
         unlockedBorders,
         unlockedAchievements,
+        unlockedCollectibles,
         loadSkills,
         loadTheme,
         getProfileStats: (profileId, liveSkills = null) => getProfileStats(profileId, liveSkills, activeTheme),

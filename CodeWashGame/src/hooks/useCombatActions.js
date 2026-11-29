@@ -13,6 +13,8 @@ import { getRandomAura } from '../utils/mobDisplayUtils';
 import { systemRandom, systemTimers } from '../utils/systemEffects';
 import useManagedTimers from './minigames/useManagedTimers';
 import { BASE_ASSETS, SKILL_DATA } from '../constants/gameData';
+import { getGameDefinition } from '../constants/gameRegistry';
+import { applyRankMilestones } from '../utils/gameProgression';
 import { addUniqueToArray } from '../utils/achievementUtils';
 import {
     playDeath,
@@ -126,29 +128,27 @@ const restoreLostLevel = (progress, setShowLevelRestored, timers) => {
     }
 };
 
-const awardRankMilestone = (progress, level, skillConfig, setLootBox) => {
-    if (level % 20 !== 0 || level <= 0) return;
-
-    const newTier = Math.floor(level / 20);
-    if (progress.newDifficulty < 7) progress.newDifficulty++;
-    if (progress.newBadges.includes(newTier) || newTier > 7) return;
-
-    progress.newBadges.push(newTier);
-    setLootBox({
-        level,
-        skillName: skillConfig.fantasyName,
-        item: 'New Rank!',
-        img: BASE_ASSETS.badges.Wood,
-    });
-    playNotification();
-};
-
 const processRankMilestones = (progress, oldLevel, skillConfig, setLootBox) => {
-    if (skillConfig.id === 'cleaning') return;
-
-    for (let level = oldLevel; level < progress.newLevel; level++) {
-        awardRankMilestone(progress, level, skillConfig, setLootBox);
-    }
+    const game = getGameDefinition(skillConfig.id);
+    if (!game) return;
+    const rankProgress = applyRankMilestones({
+        oldLevel,
+        newLevel: progress.newLevel,
+        difficulty: progress.newDifficulty,
+        badges: progress.newBadges,
+        progression: game.progression,
+    });
+    progress.newDifficulty = rankProgress.difficulty;
+    progress.newBadges = rankProgress.badges;
+    rankProgress.earned.forEach(({ level }) => {
+        setLootBox({
+            level,
+            skillName: skillConfig.fantasyName,
+            item: 'New Rank!',
+            img: BASE_ASSETS.badges.Wood,
+        });
+        playNotification();
+    });
 };
 
 const processLevelProgress = (progress, current, skillConfig, setLootBox, random) => {

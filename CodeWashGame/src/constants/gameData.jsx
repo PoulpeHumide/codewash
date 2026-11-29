@@ -3,8 +3,8 @@ import * as difficulty from './difficultyData.js';
 import * as themes from './themeData.js';
 import * as reading from './readingData.js';
 import * as writing from './writingData.js';
-import * as skills from './skillData.js';
 import * as helpers from '../utils/gameDataUtils.js';
+import { GAME_REGISTRY } from './gameRegistry.js';
 
 export const BASE_ASSETS = { ...assets.BASE_ASSETS };
 export const FRIENDLY_MOBS = { ...assets.FRIENDLY_MOBS };
@@ -27,4 +27,4 @@ export const WRITING_DIFFICULTY_POOLS = { ...writing.WRITING_DIFFICULTY_POOLS };
 export const WRITING_ITEMS_BY_LENGTH = { ...writing.WRITING_ITEMS_BY_LENGTH };
 export const HOMOPHONES = { ...writing.HOMOPHONES };
 export const MOB_KEYS = [...writing.MOB_KEYS];
-export const SKILL_DATA = [...skills.SKILL_DATA];
+export const SKILL_DATA = GAME_REGISTRY.map(({ skill }) => skill);

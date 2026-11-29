@@ -34,6 +34,7 @@ export const THEME_CONFIG = {
             cleaning: { name: 'Cleaning', boss: 'Ender Chest', mobType: 'Chest' },
             memory: { name: 'Memory', boss: 'Axolotl', mobType: 'Mascot' },
             patterns: { name: 'Pattern Recognition', boss: 'Iron Golem', mobType: 'Standard' },
+            trivia: { name: 'Trivia', boss: 'Knowledge Tome', mobType: 'Knowledge' },
         },
     },
     kpop: {
@@ -55,6 +56,7 @@ export const THEME_CONFIG = {
             cleaning: { name: 'Waste Mgmt', boss: 'Trash Bot' },
             memory: { name: 'Droid Repair', boss: 'Droid' },
             patterns: { name: 'Navigation', boss: 'Star Map' },
+            trivia: { name: 'Trivia', boss: 'Knowledge Archive' },
         },
     },
     pokemon: {
@@ -76,6 +78,7 @@ export const THEME_CONFIG = {
             cleaning: { name: 'Looting', boss: 'Mimic' },
             memory: { name: 'Runes', boss: 'Wisp' },
             patterns: { name: 'Rituals', boss: 'Cultist' },
+            trivia: { name: 'Trivia', boss: 'Oracle' },
         },
     },
     spy: {
@@ -97,6 +100,7 @@ export const THEME_CONFIG = {
             cleaning: { name: 'Evidence', boss: 'Safe' },
             memory: { name: 'Identities', boss: 'Mole' },
             patterns: { name: 'Code Breaking', boss: 'Hacker' },
+            trivia: { name: 'Trivia', boss: 'The Informant' },
         },
     },
 };

@@ -167,17 +167,21 @@ export const loadStats = (profileId, storage = browserStorage) => {
     return getDefaultStats();
 };
 
+const summarizeSkillLevels = (skills) => {
+    let totalLevel = 0;
+    let highestLevel = 0;
+    Object.values(skills).forEach((skill) => {
+        if (skill && typeof skill.level === 'number') {
+            totalLevel += skill.level;
+            highestLevel = Math.max(highestLevel, skill.level);
+        }
+    });
+    return { totalLevel, highestLevel };
+};
+
 export const getProfileStats = (id, liveSkills = null, activeTheme = 'minecraft', storage = browserStorage) => {
     if (liveSkills) {
-        let totalLevel = 0;
-        let highestLevel = 0;
-        Object.values(liveSkills).forEach((skill) => {
-            if (skill && typeof skill.level === 'number') {
-                totalLevel += skill.level;
-                if (skill.level > highestLevel) highestLevel = skill.level;
-            }
-        });
-        return { totalLevel, highestLevel, skills: liveSkills, theme: activeTheme };
+        return { ...summarizeSkillLevels(liveSkills), skills: liveSkills, theme: activeTheme };
     }
 
     const adapter = getStorageAdapter(storage);
@@ -186,20 +190,12 @@ export const getProfileStats = (id, liveSkills = null, activeTheme = 'minecraft'
     const data = adapter.parseJSON(saved, INVALID_SAVED_PROFILE, 'Failed to parse profile stats:');
     if (data === INVALID_SAVED_PROFILE) return null;
 
-    const skills = getSavedSkillsData(data);
-    if (!skills) {
+    if (!getSavedSkillsData(data)) {
         console.warn('Invalid saved profile stats; no skill data was found.');
         return null;
     }
 
     const theme = isRecord(data) && isValidTheme(data.theme) ? data.theme : 'minecraft';
-    let totalLevel = 0;
-    let highestLevel = 0;
-    Object.values(skills).forEach((skill) => {
-        if (skill && typeof skill.level === 'number') {
-            totalLevel += skill.level;
-            if (skill.level > highestLevel) highestLevel = skill.level;
-        }
-    });
-    return { totalLevel, highestLevel, skills, theme };
+    const skills = loadSkills(id, adapter);
+    return { ...summarizeSkillLevels(skills), skills, theme };
 };

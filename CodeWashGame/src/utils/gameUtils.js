@@ -46,6 +46,8 @@ export const getEncounterType = (level) => {
 };
 
 export const getMobForSkill = (skillConfig, userSkill, random = systemRandom) => {
+    if (skillConfig.displayMob) return skillConfig.displayMob.name;
+
     // Cleaning skill is exempt from miniboss cycles - uses original logic
     if (skillConfig.id === 'cleaning') {
         if (userSkill.level % 20 === 0) return 'Ender Chest';
