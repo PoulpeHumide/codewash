@@ -62,10 +62,15 @@ Le jeu de questions à choix multiples est accessible depuis l'icône cerveau ou
 
 Pour déclarer un nouveau jeu, consulter le [guide d'ajout d'un mini-jeu](docs/ADDING_A_GAME.md) et l'[ADR-013](docs/adr/ADR-013-centralize-game-registration-and-trivia-progression.md).
 
+## Langues
+
+L'interface est disponible en anglais et en espagnol. L'anglais reste la langue initiale; le sélecteur de langue se trouve dans le menu des succès et mémorise le choix sur l'appareil. Les questions de Trivia fournies par l'API et celles de secours restent en anglais, car la validation des réponses repose sur ce contenu; les libellés, instructions et messages de l'application suivent la langue choisie. Pour ajouter une locale sans modifier les composants, suivre le [guide d'ajout d'une langue](docs/ADDING_A_LANGUAGE.md) et consulter l'[ADR-014](docs/adr/ADR-014-add-extensible-i18n-with-spanish.md).
+
 ## Fonctionnalités livrées
 
 - Six jeux de compétence d'origine avec niveaux, difficulté, XP, badges et sauvegardes de profils.
 - Mini-jeu Trivia en ligne et hors ligne, avec progression persistante, succès et récompenses cosmétiques.
+- Interface localisée en anglais et en espagnol avec préférence persistante et dictionnaires extensibles.
 - Signalement de bogues configurable avec aperçu des données, collecte optionnelle et transports injectables.
 - Écran de démarrage, chargement différé des panneaux et mesures de performance documentées.
 
