@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { getMobForSkill } from '../../utils/gameUtils';
+import { getUnlockedDifficulty } from '../../constants/gameRegistry';
 import { playActionCardLeft, playActionCardRight } from '../../utils/soundManager';
 import SafeImage from '../ui/SafeImage';
 import SkillCard from '../skills/SkillCard';
@@ -186,7 +187,7 @@ const SkillCarousel = memo(function SkillCarousel({
                                 onMicClick={() => toggleMicListener(item.id)}
                                 difficulty={skills[item.id].difficulty || 1}
                                 setDifficulty={(newDifficulty) => setSkillDifficulty(item.id, newDifficulty)}
-                                unlockedDifficulty={Math.min(7, Math.floor(skills[item.id].level / 20) + 1)}
+                                unlockedDifficulty={getUnlockedDifficulty(item.id, skills[item.id].level)}
                                 selectedBorder={selectedBorder}
                                 borderColor={borderColor}
                                 bossHealing={bossHealing === item.id}

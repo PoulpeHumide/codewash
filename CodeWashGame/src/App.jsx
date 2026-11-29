@@ -30,8 +30,12 @@ import {
     playActionCardRight,
     playClick,
     playAchievement,
+    playLevelUp,
+    playNotification,
 } from './utils/soundManager';
 import { getNewlyUnlockedAchievements, getNewTierAchievements } from './utils/achievementUtils';
+import { getGameDefinition } from './constants/gameRegistry';
+import { applyTriviaGameResult } from './services/trivia/triviaProgression';
 import { isSpeechRecognitionSupported } from './utils/speechRecognition';
 import { systemClock, systemRandom, systemTimers } from './utils/systemEffects';
 import { attachRuntimeErrorCapture } from './utils/diagnostics/diagnosticLog';
@@ -83,6 +87,7 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
     const [isCosmeticsOpen, setIsCosmeticsOpen] = useState(false);
     const [isResetOpen, setIsResetOpen] = useState(false);
     const [isBugReportOpen, setIsBugReportOpen] = useState(false);
+    const [isTriviaOpen, setIsTriviaOpen] = useState(false);
     const [damageNumbers, setDamageNumbers] = useState([]);
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
@@ -284,8 +289,47 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         scheduleTimeout,
     });
 
+    const handleTriviaGameComplete = useCallback(
+        (result) => {
+            const previousSkills = skills;
+            const previousStats = stats;
+            const triviaProgress = applyTriviaGameResult(previousSkills.trivia, result);
+            const nextSkills = { ...previousSkills, trivia: triviaProgress.skill };
+            const nextStats = {
+                ...previousStats,
+                triviaGamesCompleted: (previousStats.triviaGamesCompleted || 0) + 1,
+                triviaQuestionsAnswered: (previousStats.triviaQuestionsAnswered || 0) + result.totalQuestions,
+                triviaCorrectAnswers: (previousStats.triviaCorrectAnswers || 0) + result.score,
+                triviaBestStreak: Math.max(previousStats.triviaBestStreak || 0, result.bestStreak || 0),
+                triviaPerfectGames:
+                    (previousStats.triviaPerfectGames || 0) + (result.score === result.totalQuestions ? 1 : 0),
+            };
+
+            setSkills(nextSkills);
+            setStats(nextStats);
+            checkAchievements(previousStats, nextStats, previousSkills, nextSkills);
+            if (triviaProgress.levelsGained > 0) playLevelUp();
+            if (triviaProgress.milestonesEarned.length > 0) {
+                const milestone = triviaProgress.milestonesEarned.at(-1);
+                const triviaConfig = getGameDefinition('trivia').skill;
+                setLootBox({
+                    level: milestone.level,
+                    skillName: triviaConfig.fantasyName,
+                    item: 'New Rank!',
+                    img: BASE_ASSETS.badges.Wood,
+                });
+                playNotification();
+            }
+        },
+        [checkAchievements, setLootBox, setSkills, setStats, skills, stats],
+    );
+
     const startBattle = useCallback(
         (id) => {
+            if (id === 'trivia') {
+                setIsTriviaOpen(true);
+                return;
+            }
             const skill = SKILL_DATA.find((s) => s.id === id);
             setBattlingSkillId(id);
             // Use the skill's current difficulty setting
@@ -424,6 +468,10 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         setIsResetOpen,
         isBugReportOpen,
         setIsBugReportOpen,
+        isTriviaOpen,
+        setIsTriviaOpen,
+        handleTriviaGameComplete,
+        triviaDifficulty: getGameDefinition('trivia').progression.questionDifficulty(skills.trivia.difficulty),
         isFullscreen,
         toggleFullscreen,
         activeTheme,

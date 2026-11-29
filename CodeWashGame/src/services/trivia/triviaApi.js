@@ -162,8 +162,10 @@ const normalizeQuestions = (questions, random) => {
     return normalized.every(Boolean) ? normalized : null;
 };
 
-const createOfflineResult = (amount, random, message, fallbackQuestions) => {
-    const questions = normalizeQuestions(fallbackQuestions.slice(0, amount), random);
+const createOfflineResult = (amount, random, message, fallbackQuestions, difficulty) => {
+    const offlineQuestions =
+        difficulty === 'any' ? fallbackQuestions : fallbackQuestions.map((question) => ({ ...question, difficulty }));
+    const questions = normalizeQuestions(offlineQuestions.slice(0, amount), random);
     if (!questions) throw new Error('The offline trivia question set is invalid.');
     return { questions, source: 'offline', message };
 };
@@ -174,17 +176,21 @@ const responseCodeMessage = (code) => {
     return `Open Trivia DB is unavailable (response code ${String(code)}). Playing offline questions instead.`;
 };
 
-const validateRequest = (amount, random) => {
+const validateRequest = (amount, random, difficulty) => {
     if (!Number.isInteger(amount) || amount < 1 || amount > 50) {
         throw new RangeError('Trivia question count must be an integer from 1 to 50.');
     }
     if (typeof random !== 'function') throw new TypeError('Trivia random source must be a function.');
+    if (!['any', 'easy', 'medium', 'hard'].includes(difficulty)) {
+        throw new RangeError('Trivia difficulty must be any, easy, medium, or hard.');
+    }
 };
 
-const buildTriviaUrl = (amount) => {
+const buildTriviaUrl = (amount, difficulty) => {
     const url = new URL(TRIVIA_API_URL);
     url.searchParams.set('amount', String(amount));
     url.searchParams.set('type', 'multiple');
+    if (difficulty !== 'any') url.searchParams.set('difficulty', difficulty);
     return url.toString();
 };
 
@@ -201,17 +207,24 @@ const readResponsePayload = async (response) => {
     }
 };
 
-const normalizeApiPayload = (payload, amount, random, fallbackQuestions) => {
+const normalizeApiPayload = (payload, amount, random, fallbackQuestions, difficulty) => {
     if (!isRecord(payload) || !Number.isInteger(payload.response_code)) {
         return createOfflineResult(
             amount,
             random,
             'Open Trivia DB returned an invalid response. Playing offline questions instead.',
             fallbackQuestions,
+            difficulty,
         );
     }
     if (payload.response_code !== 0) {
-        return createOfflineResult(amount, random, responseCodeMessage(payload.response_code), fallbackQuestions);
+        return createOfflineResult(
+            amount,
+            random,
+            responseCodeMessage(payload.response_code),
+            fallbackQuestions,
+            difficulty,
+        );
     }
 
     const questions = normalizeQuestions(payload.results, random);
@@ -221,17 +234,18 @@ const normalizeApiPayload = (payload, amount, random, fallbackQuestions) => {
             random,
             'Open Trivia DB returned invalid questions. Playing offline questions instead.',
             fallbackQuestions,
+            difficulty,
         );
     }
     return { questions, source: 'online', message: null };
 };
 
-const requestTriviaResponse = async (fetchImpl, amount, random, signal, fallbackQuestions) => {
+const requestTriviaResponse = async (fetchImpl, amount, random, difficulty, signal, fallbackQuestions) => {
     let response;
     try {
-        response = await fetchImpl(buildTriviaUrl(amount), { signal });
+        response = await fetchImpl(buildTriviaUrl(amount, difficulty), { signal });
     } catch (error) {
-        return createOfflineResult(amount, random, getNetworkFailureMessage(error), fallbackQuestions);
+        return createOfflineResult(amount, random, getNetworkFailureMessage(error), fallbackQuestions, difficulty);
     }
 
     if (!response?.ok) {
@@ -240,6 +254,7 @@ const requestTriviaResponse = async (fetchImpl, amount, random, signal, fallback
             random,
             `Open Trivia DB returned HTTP ${response?.status ?? 'unknown'}. Playing offline questions instead.`,
             fallbackQuestions,
+            difficulty,
         );
     }
 
@@ -250,26 +265,29 @@ const requestTriviaResponse = async (fetchImpl, amount, random, signal, fallback
             random,
             'Open Trivia DB returned invalid data. Playing offline questions instead.',
             fallbackQuestions,
+            difficulty,
         );
     }
-    return normalizeApiPayload(payload, amount, random, fallbackQuestions);
+    return normalizeApiPayload(payload, amount, random, fallbackQuestions, difficulty);
 };
 
 export const fetchTriviaQuestions = async ({
     amount = 10,
+    difficulty = 'any',
     fetchImpl = globalThis.fetch,
     random = Math.random,
     signal,
     fallbackQuestions = OFFLINE_QUESTIONS,
 } = {}) => {
-    validateRequest(amount, random);
+    validateRequest(amount, random, difficulty);
     if (typeof fetchImpl !== 'function') {
         return createOfflineResult(
             amount,
             random,
             'Trivia API is unavailable. Playing offline questions instead.',
             fallbackQuestions,
+            difficulty,
         );
     }
-    return requestTriviaResponse(fetchImpl, amount, random, signal, fallbackQuestions);
+    return requestTriviaResponse(fetchImpl, amount, random, difficulty, signal, fallbackQuestions);
 };

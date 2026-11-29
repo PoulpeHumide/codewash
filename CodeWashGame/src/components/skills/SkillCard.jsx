@@ -56,7 +56,12 @@ const SkillCard = ({
 
     const skillThemeConfig = themeData.skills[config.id] || {};
     const skillName = skillThemeConfig.name || config.name;
-    const { mobSrc, displayMobName } = getSkillMobAppearance(config.id, mobName, themeData.assets.mobs);
+    const { mobSrc, displayMobName } = getSkillMobAppearance(
+        config.id,
+        mobName,
+        themeData.assets.mobs,
+        config.displayMob,
+    );
     const displayMobNameWithAura = getDisplayMobNameWithAura(isBattling, mobAura, displayMobName);
     const { topSectionBaseClass, bottomSectionClass } = getSkillCardSectionClasses(config.id, isBattling);
     const buttonStyle = getSkillButtonStyle(config.colorStyle);

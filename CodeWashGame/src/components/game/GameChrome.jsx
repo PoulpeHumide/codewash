@@ -3,13 +3,14 @@ import { Brain, Bug, Maximize, Menu, Minimize, Settings, Sparkles } from 'lucide
 import PixelHeart from '../ui/PixelHeart';
 import { playClick } from '../../utils/soundManager';
 import { useGameState } from '../../context/useGameState';
+import { getGameDefinition } from '../../constants/gameRegistry';
 
 const CosmeticsDrawer = lazy(() => import('../drawers/CosmeticsDrawer'));
 const MenuDrawer = lazy(() => import('../drawers/MenuDrawer'));
 const SettingsDrawer = lazy(() => import('../drawers/SettingsDrawer'));
 const ResetModal = lazy(() => import('../modals/ResetModal'));
 const BugReportModal = lazy(() => import('../modals/BugReportModal'));
-const TriviaGame = lazy(() => import('../skills/minigames/TriviaGame'));
+const TriviaGame = lazy(getGameDefinition('trivia').ui.load);
 
 const PanelLoading = () => (
     <div className="fixed inset-0 z-[60] grid place-items-center text-xl text-yellow-300" role="status">
@@ -63,6 +64,7 @@ export default function GameChrome(props) {
         setBorderColor,
         unlockedBorders,
         unlockedAchievements,
+        unlockedCollectibles,
         handleReset,
         bgmVol,
         setBgmVol,
@@ -78,13 +80,19 @@ export default function GameChrome(props) {
         skills,
         stats,
         bugReportContext,
+        isTriviaOpen,
+        setIsTriviaOpen,
+        handleTriviaGameComplete,
+        triviaDifficulty,
         battlingSkillId,
         endBattle,
     } = { ...props, ...useGameState() };
     const [hasOpenedCosmetics, setHasOpenedCosmetics] = useState(isCosmeticsOpen);
     const [hasOpenedSettings, setHasOpenedSettings] = useState(isSettingsOpen);
     const [hasOpenedMenu, setHasOpenedMenu] = useState(isMenuOpen);
-    const [isTriviaOpen, setIsTriviaOpen] = useState(false);
+    const [localTriviaOpen, setLocalTriviaOpen] = useState(false);
+    const triviaOpen = isTriviaOpen ?? localTriviaOpen;
+    const updateTriviaOpen = setIsTriviaOpen ?? setLocalTriviaOpen;
     const fullscreenControl = isFullscreen
         ? { label: 'Exit fullscreen', Icon: Minimize }
         : { label: 'Enter fullscreen', Icon: Maximize };
@@ -147,6 +155,7 @@ export default function GameChrome(props) {
                     setBorderColor={setBorderColor}
                     unlockedBorders={unlockedBorders}
                     unlockedAchievements={unlockedAchievements}
+                    unlockedCollectibles={unlockedCollectibles}
                 />
             </LazyPanel>
 
@@ -181,8 +190,12 @@ export default function GameChrome(props) {
             <LazyPanel visible={isBugReportOpen}>
                 <BugReportModal isOpen onClose={() => setIsBugReportOpen(false)} context={bugReportContext} />
             </LazyPanel>
-            <LazyPanel visible={isTriviaOpen}>
-                <TriviaGame onClose={() => setIsTriviaOpen(false)} />
+            <LazyPanel visible={triviaOpen}>
+                <TriviaGame
+                    difficulty={triviaDifficulty}
+                    onClose={() => updateTriviaOpen(false)}
+                    onGameComplete={handleTriviaGameComplete}
+                />
             </LazyPanel>
 
             <button
@@ -240,7 +253,7 @@ export default function GameChrome(props) {
                     setIsCosmeticsOpen(false);
                     setIsResetOpen(false);
                     setIsBugReportOpen(false);
-                    setIsTriviaOpen(true);
+                    updateTriviaOpen(true);
                     playClick();
                 }}
                 aria-label="Open Trivia"

@@ -1781,3 +1781,15 @@ input[type='range']::-webkit-slider-runnable-track {
     animation: border-crystal 5s ease-in-out infinite;
     border-color: #b9f2ff;
 }
+.border-effect-trivia-crown {
+    border-color: #facc15;
+    box-shadow:
+        0 0 14px rgba(250, 204, 21, 0.9),
+        inset 0 0 10px rgba(250, 204, 21, 0.35);
+}
+.border-effect-trivia-perfect {
+    border-color: #a78bfa;
+    box-shadow:
+        0 0 14px rgba(167, 139, 250, 0.9),
+        inset 0 0 10px rgba(167, 139, 250, 0.35);
+}

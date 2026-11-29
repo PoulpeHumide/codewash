@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Brain, X } from 'lucide-react';
 import { fetchTriviaQuestions } from '../../../services/trivia/triviaApi';
 import {
@@ -182,16 +182,18 @@ const handleTriviaKey = (event, game, onClose, onAnswer, onAdvance) => {
     }
 };
 
-export default function TriviaGame({ fetchImpl, random = Math.random, onClose }) {
+export default function TriviaGame({ fetchImpl, random = Math.random, difficulty = 'easy', onClose, onGameComplete }) {
     const [attempt, setAttempt] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [game, setGame] = useState(null);
     const [sourceMessage, setSourceMessage] = useState(null);
+    const hasReportedCompletion = useRef(false);
 
     useEffect(() => {
         let isCurrentAttempt = true;
-        fetchTriviaQuestions({ amount: QUESTION_COUNT, fetchImpl, random })
+        hasReportedCompletion.current = false;
+        fetchTriviaQuestions({ amount: QUESTION_COUNT, difficulty, fetchImpl, random })
             .then((result) => {
                 if (!isCurrentAttempt) return;
                 setGame(createTriviaGame(result.questions));
@@ -207,7 +209,7 @@ export default function TriviaGame({ fetchImpl, random = Math.random, onClose })
         return () => {
             isCurrentAttempt = false;
         };
-    }, [attempt, fetchImpl, random]);
+    }, [attempt, difficulty, fetchImpl, random]);
 
     const handleAnswer = useCallback(
         (answer) => {
@@ -223,8 +225,17 @@ export default function TriviaGame({ fetchImpl, random = Math.random, onClose })
         const nextGame = advanceTriviaGame(game);
         if (nextGame === game) return;
         setGame(nextGame);
+        if (nextGame.status === 'completed' && !hasReportedCompletion.current) {
+            hasReportedCompletion.current = true;
+            onGameComplete?.({
+                score: nextGame.score,
+                totalQuestions: nextGame.questions.length,
+                bestStreak: nextGame.bestStreak,
+                difficulty,
+            });
+        }
         playClick();
-    }, [game]);
+    }, [game, difficulty, onGameComplete]);
 
     useEffect(() => {
         const onKeyDown = (event) => handleTriviaKey(event, game, onClose, handleAnswer, handleAdvance);
@@ -241,6 +252,7 @@ export default function TriviaGame({ fetchImpl, random = Math.random, onClose })
         setAttempt((currentAttempt) => currentAttempt + 1);
     };
     const handleReplay = () => {
+        hasReportedCompletion.current = false;
         setGame(restartTriviaGame(game));
         playClick();
     };

@@ -19,6 +19,7 @@ import {
     Users,
     Gem,
 } from 'lucide-react';
+import { GAME_REGISTRY } from './gameRegistry';
 
 /**
  * Achievement Definitions
@@ -77,6 +78,9 @@ export const SKILL_MASTERY_TIERS = [
     { level: 160, tierName: 'Mythic Transcendent' },
 ];
 
+const getRegisteredSkillLevels = (skills) =>
+    GAME_REGISTRY.map(({ id }) => (typeof skills[id]?.level === 'number' ? skills[id].level : 0));
+
 // ============================================
 // ALL ACHIEVEMENTS
 // ============================================
@@ -102,9 +106,7 @@ export const ACHIEVEMENTS = {
         category: 'progression',
         isTiered: true,
         tiers: COMBINED_LEVEL_TIERS,
-        getProgress: (stats, skills) => {
-            return Object.values(skills).reduce((sum, skill) => sum + (skill.level || 0), 0);
-        },
+        getProgress: (stats, skills) => getRegisteredSkillLevels(skills).reduce((sum, level) => sum + level, 0),
     },
 
     skill_mastery: {
@@ -115,15 +117,12 @@ export const ACHIEVEMENTS = {
         category: 'progression',
         isTiered: true,
         tiers: SKILL_MASTERY_TIERS,
-        getProgress: (stats, skills) => {
-            const levels = Object.values(skills).map((s) => s.level || 0);
-            return Math.min(...levels); // Minimum level across all skills
-        },
+        getProgress: (stats, skills) => Math.min(...getRegisteredSkillLevels(skills)),
         getProgressText: (stats, skills) => {
-            const levels = Object.values(skills).map((s) => s.level || 0);
+            const levels = getRegisteredSkillLevels(skills);
             const minLevel = Math.min(...levels);
             const count = levels.filter((l) => l >= minLevel).length;
-            return `${count}/6 skills at level ${minLevel}+`;
+            return `${count}/${GAME_REGISTRY.length} skills at level ${minLevel}+`;
         },
     },
 
@@ -334,6 +333,9 @@ export const ACHIEVEMENTS = {
             return Object.values(skills).some((s) => s.earnedBadges && s.earnedBadges.length >= 8);
         },
     },
+    ...Object.fromEntries(
+        GAME_REGISTRY.flatMap(({ achievements }) => achievements.map((achievement) => [achievement.id, achievement])),
+    ),
 };
 
 // Helper to get all achievements as array

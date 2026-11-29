@@ -4,6 +4,7 @@ import SafeImage from '../ui/SafeImage';
 import CosmeticEffectCard from './CosmeticEffectCard';
 import { THEMES_LIST } from '../../constants/gameData';
 import { ACHIEVEMENTS } from '../../constants/achievements';
+import { TRIVIA_COLLECTIBLES } from '../../constants/gameRegistry';
 
 const BORDER_EFFECTS = [
     { id: 'solid', name: 'Default', badge: null, description: 'Eternal golden radiance', icon: Star },
@@ -81,6 +82,7 @@ const CosmeticsDrawer = ({
     setBorderColor,
     unlockedBorders,
     unlockedAchievements = [], // New prop for unlocked achievements
+    unlockedCollectibles = [],
 }) => {
     const [showColorPicker, setShowColorPicker] = useState(false);
 
@@ -244,6 +246,42 @@ const CosmeticsDrawer = ({
                                                 {unlocked ? '✓ Unlocked' : '✗ Locked'}
                                             </div>
                                         </>
+                                    }
+                                />
+                            );
+                        })}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 className="text-xl text-blue-300 mb-4 font-bold flex items-center gap-3 uppercase tracking-wider">
+                        <Sparkles size={20} /> Game Rewards
+                    </h3>
+                    <div className="grid grid-cols-3 gap-3">
+                        {TRIVIA_COLLECTIBLES.map((effect, index) => {
+                            const unlocked = unlockedCollectibles.includes(effect.id);
+                            const isSelected = selectedBorder === effect.effect;
+                            return (
+                                <CosmeticEffectCard
+                                    key={effect.id}
+                                    effect={effect}
+                                    unlocked={unlocked}
+                                    isSelected={isSelected}
+                                    tooltipPosition={getTooltipPosition(
+                                        BORDER_EFFECTS.length + ACHIEVEMENT_EFFECTS.length + index,
+                                    )}
+                                    previewClassName={`w-24 h-24 rounded border-4 flex items-center justify-center border-effect-${effect.effect}`}
+                                    onSelect={() => {
+                                        if (!unlocked) return;
+                                        setSelectedBorder(effect.effect);
+                                        setShowColorPicker(false);
+                                    }}
+                                    tooltip={
+                                        <div className="text-xs text-slate-400">
+                                            {unlocked
+                                                ? 'Unlocked and ready to equip.'
+                                                : 'Unlock this reward through Trivia.'}
+                                        </div>
                                     }
                                 />
                             );
