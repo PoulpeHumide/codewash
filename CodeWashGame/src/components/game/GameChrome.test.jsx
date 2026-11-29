@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import GameChrome from './GameChrome';
 
 vi.mock('../drawers/CosmeticsDrawer', () => ({ default: () => null }));
@@ -31,6 +31,11 @@ vi.mock('../ui/PixelHeart', () => ({
     default: ({ filled }) => <span data-testid="heart" data-filled={filled} />,
 }));
 vi.mock('../../utils/soundManager', () => ({ playClick: vi.fn() }));
+
+afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+});
 
 const createProps = () => ({
     playerHealth: 3,
@@ -113,5 +118,42 @@ describe('GameChrome', () => {
         expect(props.setIsCosmeticsOpen).toHaveBeenCalledWith(false);
         expect(props.setIsSettingsOpen).toHaveBeenCalledWith(false);
         expect(props.setIsMenuOpen).toHaveBeenCalledWith(false);
+    });
+
+    it('opens the standalone Trivia game without changing profile state', async () => {
+        const props = createProps();
+        const fetchImpl = vi.fn().mockResolvedValue({
+            ok: true,
+            json: vi.fn().mockResolvedValue({
+                response_code: 0,
+                results: [
+                    {
+                        category: 'Science',
+                        difficulty: 'easy',
+                        question: 'Which planet is known as the Red Planet?',
+                        correct_answer: 'Mars',
+                        incorrect_answers: ['Venus', 'Jupiter', 'Mercury'],
+                    },
+                ],
+            }),
+        });
+        vi.stubGlobal('fetch', fetchImpl);
+        render(<GameChrome {...props} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Open Trivia' }));
+
+        expect(await screen.findByRole('dialog', { name: 'Trivia' })).toBeTruthy();
+        expect(await screen.findByText('Which planet is known as the Red Planet?')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Close Trivia' }));
+
+        expect(fetchImpl).toHaveBeenCalledOnce();
+        expect(props.setIsMenuOpen).toHaveBeenCalledWith(false);
+        expect(props.setIsSettingsOpen).toHaveBeenCalledWith(false);
+        expect(props.setIsCosmeticsOpen).toHaveBeenCalledWith(false);
+        expect(props.setIsResetOpen).toHaveBeenCalledWith(false);
+        expect(props.setIsBugReportOpen).toHaveBeenCalledWith(false);
+        expect(props.getProfileStats).not.toHaveBeenCalled();
+        expect(props.skills).toEqual({});
+        expect(props.stats).toEqual({});
     });
 });

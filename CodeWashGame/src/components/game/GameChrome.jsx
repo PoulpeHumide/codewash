@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Bug, Maximize, Menu, Minimize, Settings, Sparkles } from 'lucide-react';
+import { Brain, Bug, Maximize, Menu, Minimize, Settings, Sparkles } from 'lucide-react';
 import PixelHeart from '../ui/PixelHeart';
 import { playClick } from '../../utils/soundManager';
 import { useGameState } from '../../context/useGameState';
@@ -9,6 +9,7 @@ const MenuDrawer = lazy(() => import('../drawers/MenuDrawer'));
 const SettingsDrawer = lazy(() => import('../drawers/SettingsDrawer'));
 const ResetModal = lazy(() => import('../modals/ResetModal'));
 const BugReportModal = lazy(() => import('../modals/BugReportModal'));
+const TriviaGame = lazy(() => import('../skills/minigames/TriviaGame'));
 
 const PanelLoading = () => (
     <div className="fixed inset-0 z-[60] grid place-items-center text-xl text-yellow-300" role="status">
@@ -83,6 +84,7 @@ export default function GameChrome(props) {
     const [hasOpenedCosmetics, setHasOpenedCosmetics] = useState(isCosmeticsOpen);
     const [hasOpenedSettings, setHasOpenedSettings] = useState(isSettingsOpen);
     const [hasOpenedMenu, setHasOpenedMenu] = useState(isMenuOpen);
+    const [isTriviaOpen, setIsTriviaOpen] = useState(false);
     const fullscreenControl = isFullscreen
         ? { label: 'Exit fullscreen', Icon: Minimize }
         : { label: 'Enter fullscreen', Icon: Maximize };
@@ -179,6 +181,9 @@ export default function GameChrome(props) {
             <LazyPanel visible={isBugReportOpen}>
                 <BugReportModal isOpen onClose={() => setIsBugReportOpen(false)} context={bugReportContext} />
             </LazyPanel>
+            <LazyPanel visible={isTriviaOpen}>
+                <TriviaGame onClose={() => setIsTriviaOpen(false)} />
+            </LazyPanel>
 
             <button
                 onClick={toggleFullscreen}
@@ -226,6 +231,24 @@ export default function GameChrome(props) {
                 style={{ bottom: '24px', right: '24px' }}
             >
                 <Bug size={48} className="text-red-400" />
+            </button>
+            <button
+                type="button"
+                onClick={() => {
+                    setIsMenuOpen(false);
+                    setIsSettingsOpen(false);
+                    setIsCosmeticsOpen(false);
+                    setIsResetOpen(false);
+                    setIsBugReportOpen(false);
+                    setIsTriviaOpen(true);
+                    playClick();
+                }}
+                aria-label="Open Trivia"
+                title="Play Trivia"
+                className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-yellow-500 hover:bg-stone-700 transition-colors duration-150 shadow-lg"
+                style={{ bottom: '24px', right: 'calc(24px + 76px + 12px)' }}
+            >
+                <Brain size={48} className="text-yellow-300" />
             </button>
 
             <BattleBackdrop battlingSkillId={battlingSkillId} endBattle={endBattle} />

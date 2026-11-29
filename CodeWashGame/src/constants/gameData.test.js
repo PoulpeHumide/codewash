@@ -31,6 +31,10 @@ describe('game data public contract', () => {
         );
     });
 
+    it('keeps standalone Trivia outside the tracked skill catalog', () => {
+        expect(gameData.SKILL_DATA.map(({ id }) => id)).not.toContain('trivia');
+    });
+
     it('preserves the schemas and representative game data', () => {
         const {
             BADGE_TIERS,
