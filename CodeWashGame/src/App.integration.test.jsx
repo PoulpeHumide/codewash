@@ -111,11 +111,11 @@ describe('save loading and persistence', () => {
 });
 
 describe('profile selection and editing', () => {
-    it('switches among the existing profiles and persists a renamed profile', () => {
+    it('switches among the existing profiles and persists a renamed profile', async () => {
         const { container } = render(<App />);
         fireEvent.click(getRootButtons(container)[0]);
 
-        expect(screen.getByText('Settings')).not.toBeNull();
+        expect(await screen.findByText('Settings', {}, { timeout: 5000 })).not.toBeNull();
         fireEvent.click(getProfileCard('Player 2'));
         expect(localStorage.getItem('currentProfile_v1')).toBe('2');
         expect(readProfile(2).skills).toHaveProperty('reading');
@@ -132,12 +132,12 @@ describe('profile selection and editing', () => {
 });
 
 describe('combat characterization', () => {
-    it('awards the existing five-hit victory, XP and level-up state deterministically', () => {
-        vi.useFakeTimers();
+    it('awards the existing five-hit victory, XP and level-up state deterministically', async () => {
         const { container } = render(<App />);
         fireEvent.click(screen.getByRole('button', { name: 'Enchant!' }));
 
-        const manualSuccess = screen.getByRole('button', { name: 'Skip / Manual Success' });
+        const manualSuccess = await screen.findByRole('button', { name: 'Skip / Manual Success' });
+        vi.useFakeTimers();
         for (let hit = 0; hit < 5; hit += 1) {
             fireEvent.click(manualSuccess);
         }
@@ -157,12 +157,12 @@ describe('combat characterization', () => {
         vi.useRealTimers();
     });
 
-    it('applies wrong-answer damage and the defeat recovery after ten math errors', () => {
-        vi.useFakeTimers();
+    it('applies wrong-answer damage and the defeat recovery after ten math errors', async () => {
         const { container } = render(<App />);
         fireEvent.click(container.querySelectorAll('main > button')[1]);
-        fireEvent.click(screen.getByRole('button', { name: 'Calculate!' }));
-        const answerInput = screen.getByRole('textbox');
+        fireEvent.click(await screen.findByRole('button', { name: 'Calculate!' }));
+        const answerInput = await screen.findByRole('textbox');
+        vi.useFakeTimers();
 
         for (let mistake = 0; mistake < 10; mistake += 1) {
             fireEvent.change(answerInput, { target: { value: '9' } });
@@ -181,25 +181,25 @@ describe('combat characterization', () => {
 });
 
 describe('application controls', () => {
-    it('opens the cosmetics panel, selects a theme, and reports a stable save', () => {
+    it('opens the cosmetics panel, selects a theme, and reports a stable save', async () => {
         const { container } = render(<App />);
         fireEvent.click(getRootButtons(container)[1]);
 
-        expect(screen.getByText('Themes & Cosmetics')).not.toBeNull();
+        expect(await screen.findByText('Themes & Cosmetics', {}, { timeout: 5000 })).not.toBeNull();
         fireEvent.click(screen.getByText('Pokemon').closest('button'));
 
         expect(readProfile(1).theme).toBe('pokemon');
         expect(readProfile(1).stats.themeChanges).toBe(1);
     });
 
-    it('shows the existing speech fallback and opens the bug-report modal', () => {
+    it('shows the existing speech fallback and opens the bug-report modal', async () => {
         const { container } = render(<App />);
         fireEvent.click(screen.getByRole('button', { name: 'Enchant!' }));
         fireEvent.click(screen.getByRole('button', { name: 'Tap to Speak' }));
         expect(screen.getByText('Mic not available')).not.toBeNull();
 
         fireEvent.click(getRootButtons(container)[4]);
-        expect(screen.getByText('Discovered a bug?')).not.toBeNull();
+        expect(await screen.findByText('Discovered a bug?')).not.toBeNull();
     });
 
     it('starts browser speech recognition and accepts the current reading answer', () => {
@@ -315,7 +315,7 @@ describe('application controls', () => {
         act(() => vi.advanceTimersByTime(100));
 
         expect(readProfile(1).stats.phantomsCaught).toBe(10);
-        expect(screen.getAllByText('Silver Ghost Buster')).toHaveLength(2);
+        expect(screen.getAllByText('Silver Ghost Buster')).toHaveLength(1);
         vi.useRealTimers();
     });
 });

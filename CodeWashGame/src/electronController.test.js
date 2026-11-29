@@ -20,17 +20,28 @@ const createElectronDependencies = ({ isPackaged = false } = {}) => {
                 on: vi.fn((event, listener) => this.webContentsListeners.set(event, listener)),
             };
             this.loadFile = vi.fn();
+            this.show = vi.fn();
             windows.push(this);
             createdWindows.push(this);
+        }
+
+        once(event, listener) {
+            this.listeners.set(event, listener);
         }
 
         on(event, listener) {
             this.listeners.set(event, listener);
         }
 
+        emit(event) {
+            const listener = this.listeners.get(event);
+            this.listeners.delete(event);
+            listener?.();
+        }
+
         close() {
             windows.splice(windows.indexOf(this), 1);
-            this.listeners.get('closed')?.();
+            this.emit('closed');
         }
     }
 
@@ -71,9 +82,14 @@ describe('Electron app controller', () => {
         expect(electron.windows[0].options).toMatchObject({
             width: 1280,
             height: 720,
+            show: false,
+            backgroundColor: '#171412',
             webPreferences: { nodeIntegration: false, contextIsolation: true },
             autoHideMenuBar: true,
         });
+        expect(electron.windows[0].show).not.toHaveBeenCalled();
+        electron.windows[0].emit('ready-to-show');
+        expect(electron.windows[0].show).toHaveBeenCalledOnce();
         expect(electron.windows[0].loadFile).toHaveBeenCalledWith(
             path.join(path.dirname(require.resolve('../electron/appController.cjs')), '../dist/index.html'),
         );

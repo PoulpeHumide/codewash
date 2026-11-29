@@ -74,13 +74,13 @@ const createProps = () => ({
 });
 
 describe('GameChrome', () => {
-    it('renders controls and runs panel, modal, fullscreen, and battle-backdrop actions', () => {
+    it('renders controls and runs panel, modal, fullscreen, and battle-backdrop actions', async () => {
         const props = createProps();
         const { container } = render(<GameChrome {...props} />);
 
         expect(screen.getAllByTestId('heart')).toHaveLength(10);
         expect(screen.getAllByTestId('heart').filter((heart) => heart.dataset.filled === 'true')).toHaveLength(3);
-        expect(screen.getByTestId('bug-report-theme').textContent).toBe('minecraft');
+        expect((await screen.findByTestId('bug-report-theme')).textContent).toBe('minecraft');
 
         const getIconButton = (selector) =>
             [...container.querySelectorAll('button')].find((button) => button.querySelector(selector));
@@ -96,8 +96,8 @@ describe('GameChrome', () => {
         expect(props.setIsMenuOpen).toHaveBeenCalledWith(true);
         expect(props.setIsBugReportOpen).toHaveBeenCalledWith(true);
 
-        fireEvent.click(screen.getByText('Open reset'));
-        fireEvent.click(screen.getByText('Close reset'));
+        fireEvent.click(await screen.findByText('Open reset'));
+        fireEvent.click(await screen.findByText('Close reset'));
         fireEvent.click(screen.getByText('Confirm reset'));
         fireEvent.click(screen.getByText('Close bug report'));
         expect(props.setIsResetOpen).toHaveBeenCalledWith(true);

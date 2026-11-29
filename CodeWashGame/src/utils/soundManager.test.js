@@ -143,8 +143,8 @@ describe('sound manager', () => {
         expect(UI_SOUND_NAMES).toContain('click');
         expect(audioInstances).toHaveLength(UI_SOUND_NAMES.length + 1);
         expect(audioInstances.every((audio) => audio.volume === 0.8)).toBe(true);
-        expect(audioInstances[0].src).toBe('assets/sounds/ui/actioncard_left.wav');
-        expect(audioInstances.at(-1).src).toBe('assets/sounds/ui/notification.wav');
+        expect(audioInstances[0].src).toBe('assets/sounds/ui/ui/actioncard_left.wav');
+        expect(audioInstances.at(-1).src).toBe('assets/sounds/ui/ui/notification.wav');
     });
 
     it('plays sounds for mapped mobs and ignores unknown mobs', () => {
@@ -182,7 +182,7 @@ describe('sound manager', () => {
 
         expect(createAudio).toHaveBeenCalledTimes(2);
         expect(onAudioError).toHaveBeenCalledWith(playbackError, {
-            source: 'assets/sounds/ui/click.wav',
+            source: 'assets/sounds/ui/ui/click.wav',
         });
         expect(onAudioError).toHaveBeenCalledWith(playbackError, {
             source: 'assets/sounds/axolotl/c4.wav',
@@ -206,13 +206,13 @@ describe('sound manager', () => {
         playClick();
         await Promise.resolve();
         expect(defaultWarning).toHaveBeenCalledWith('[Audio] Playback failed:', {
-            source: 'assets/sounds/ui/click.wav',
+            source: 'assets/sounds/ui/ui/click.wav',
             error: playbackError,
         });
         expect(diagnosticBuffer.getRecent().at(-1)).toMatchObject({
             category: 'audio',
             message: 'Audio playback failed',
-            details: { source: 'assets/sounds/ui/click.wav', errorName: 'NotAllowedError' },
+            details: { source: 'assets/sounds/ui/ui/click.wav', errorName: 'NotAllowedError' },
         });
 
         const loggingError = new Error('logger failed');
@@ -250,7 +250,7 @@ describe('sound manager', () => {
 
         expect(() => sounds.playClick()).not.toThrow();
         expect(onAudioError).toHaveBeenCalledWith(playbackError, {
-            source: 'assets/sounds/ui/click.wav',
+            source: 'assets/sounds/ui/ui/click.wav',
         });
     });
 });

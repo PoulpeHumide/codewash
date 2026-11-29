@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import SkillCard from './SkillCard';
 import { SKILL_DATA, THEME_CONFIG } from '../../constants/gameData';
 
@@ -97,6 +97,12 @@ afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
+});
+
+beforeAll(async () => {
+    const { unmount } = render(<SkillCard {...createProps('math')} />);
+    await screen.findByRole('textbox');
+    unmount();
 });
 
 describe('SkillCard mini-game characterization', () => {
