@@ -3,6 +3,7 @@ import {
     getBGMManager,
     getSfxVolume,
     createSoundManager,
+    playAudioAsset,
     playAchievement,
     playActionCardLeft,
     playActionCardRight,
@@ -64,6 +65,32 @@ describe('sound manager', () => {
         expect(manager.getRandomTrack()).toBe(0);
         manager.currentTrackIndex = -1;
         expect(manager.getRandomTrack()).toBe(0);
+    });
+
+    it('keeps state isolated between independently created sound managers', () => {
+        const first = createSoundManager({ createAudio: (src) => new MockAudio(src), random: () => 0 });
+        const second = createSoundManager({ createAudio: (src) => new MockAudio(src), random: () => 0 });
+
+        first.setSfxVolume(0.9);
+        first.getBGMManager().setVolume(0.8);
+        first.getBGMManager().play();
+        second.playClick();
+
+        expect(first.getBGMManager()).not.toBe(second.getBGMManager());
+        expect(first.getSfxVolume()).toBe(0.9);
+        expect(second.getSfxVolume()).toBe(0.5);
+        expect(first.getBGMManager().audio.volume).toBe(0.8);
+        expect(second.getBGMManager().audio).toBeNull();
+        expect(audioInstances.at(-1).volume).toBe(0.5);
+    });
+
+    it('plays arbitrary audio assets through the default manager', () => {
+        const audio = playAudioAsset('assets/sounds/axolotl/c4.wav');
+
+        expect(audio).toBeInstanceOf(MockAudio);
+        expect(audio.src).toBe('assets/sounds/axolotl/c4.wav');
+        expect(audio.volume).toBe(0.5);
+        expect(audio.play).toHaveBeenCalledOnce();
     });
 
     it('plays, advances, pauses, and toggles background music', () => {
