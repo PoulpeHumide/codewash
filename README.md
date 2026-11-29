@@ -73,6 +73,8 @@ Toutes les commandes se lancent depuis `CodeWashGame/` :
 
 Les tests actuels sont des **tests de caractérisation** : ils figent le comportement du code reçu, y compris ses bizarreries (marquées `QUIRK`). Un test qui casse signale un changement de comportement à justifier, pas forcément un bug. Les tests sont à côté du code testé (`src/**/*.test.{js,jsx}`). Le hasard et les timers sont contrôlés avec `vi.spyOn(Math, 'random')` et `vi.useFakeTimers()`.
 
+Les mesures de bundle, de démarrage, de rendu et d'animations avant/après sont consignées dans [docs/PERFORMANCE.md](docs/PERFORMANCE.md), avec la méthode de mesure.
+
 ## Intégration continue
 
 `.github/workflows/ci.yml` s'exécute sur chaque pull request et sur les pushs vers `main` : npm 11.4.2 → `npm ci` → lint → formatage → tests avec seuils de couverture → build → rapport de complexité. `develop` n'est pas une branche distante recensée. Le workflow de packaging Windows est `.github/workflows/build-exe.yml` (push vers `main` ou lancement manuel); son ancien emplacement sous `CodeWashGame/.github/workflows/` n'était pas reconnu par GitHub Actions. Le résumé de couverture apparaît dans l'onglet _Summary_ du run et le rapport complet est téléchargeable en artefact.
