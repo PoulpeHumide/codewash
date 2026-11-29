@@ -45,56 +45,43 @@ export const getEncounterType = (level) => {
     return 'hostile';
 };
 
+// Cleaning skill is exempt from miniboss cycles: a chest per level, special chests every 5 and 20 levels.
+const getCleaningChest = (level) => {
+    if (level % 20 === 0) return 'Ender Chest';
+    if (level % 5 === 0) return 'Shulker Box';
+    const standardChests = Object.keys(CHEST_BLOCKS).filter((k) => !SPECIAL_CHESTS.includes(k));
+    return standardChests[(level - 1) % standardChests.length];
+};
+
+// Stored mob of each combat skill at hostile levels.
+const COMBAT_SKILL_MOB_FIELDS = {
+    reading: 'readingMob',
+    math: 'mathMob',
+    writing: 'writingMob',
+    patterns: 'patternMob',
+};
+
+const getHostileMob = (skillId, userSkill, random) => {
+    if (skillId in COMBAT_SKILL_MOB_FIELDS) {
+        return userSkill[COMBAT_SKILL_MOB_FIELDS[skillId]] || getRandomMob(null, random);
+    }
+
+    // Fallback for any other skill: keep a valid stored mob, otherwise pick one.
+    const hostileMobKeys = Object.keys(HOSTILE_MOBS);
+    if (userSkill.currentMob && hostileMobKeys.includes(userSkill.currentMob)) return userSkill.currentMob;
+    return hostileMobKeys.length > 0 ? hostileMobKeys[Math.floor(random() * hostileMobKeys.length)] : 'Zombie';
+};
+
+// Stored mobs are returned when present so the mob does not change on re-render.
 export const getMobForSkill = (skillConfig, userSkill, random = systemRandom) => {
     if (skillConfig.displayMob) return skillConfig.displayMob.name;
+    if (skillConfig.id === 'cleaning') return getCleaningChest(userSkill.level);
+    if (skillConfig.id === 'memory') return userSkill.memoryMob || getRandomFriendlyMob(random);
 
-    // Cleaning skill is exempt from miniboss cycles - uses original logic
-    if (skillConfig.id === 'cleaning') {
-        if (userSkill.level % 20 === 0) return 'Ender Chest';
-        if (userSkill.level % 5 === 0) return 'Shulker Box';
-        const standardChests = Object.keys(CHEST_BLOCKS).filter((k) => !SPECIAL_CHESTS.includes(k));
-        return standardChests[(userSkill.level - 1) % standardChests.length];
-    }
-    // Memory skill: Return stored memoryMob to prevent random changes on re-render
-    if (skillConfig.id === 'memory') {
-        return userSkill.memoryMob || getRandomFriendlyMob(random);
-    }
-
-    // Determine encounter type based on level cycle
     const encounterType = getEncounterType(userSkill.level);
-
-    if (encounterType === 'boss') {
-        // Return stored boss to prevent random changes on re-render
-        return userSkill.currentBoss || getRandomBoss(random);
-    }
-
-    if (encounterType === 'miniboss') {
-        // Return stored miniboss to prevent random changes on re-render
-        return userSkill.currentMiniboss || getRandomMiniboss(random);
-    }
-
-    // Combat skills (reading, math, writing, patterns) at hostile mob levels:
-    // Return stored mob to prevent random changes on re-render
-    const combatSkillMobs = {
-        reading: userSkill.readingMob,
-        math: userSkill.mathMob,
-        writing: userSkill.writingMob,
-        patterns: userSkill.patternMob,
-    };
-
-    if (skillConfig.id in combatSkillMobs) {
-        return combatSkillMobs[skillConfig.id] || getRandomMob(null, random);
-    }
-
-    // Fallback for any other skills
-    // Normal hostile mob
-    const hostileMobKeys = Object.keys(HOSTILE_MOBS);
-    const currentMobIsValid = userSkill.currentMob && hostileMobKeys.includes(userSkill.currentMob);
-    return currentMobIsValid
-        ? userSkill.currentMob
-        : hostileMobKeys.length > 0
-          ? hostileMobKeys[Math.floor(random() * hostileMobKeys.length)]
-          : 'Zombie';
+    if (encounterType === 'boss') return userSkill.currentBoss || getRandomBoss(random);
+    if (encounterType === 'miniboss') return userSkill.currentMiniboss || getRandomMiniboss(random);
+    return getHostileMob(skillConfig.id, userSkill, random);
 };
 
 // ===== RPG Progression Utility Functions =====
