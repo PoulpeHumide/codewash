@@ -2,7 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDefaultStats, isAchievementUnlocked } from './achievementUtils';
 import { SKILL_DATA } from '../constants/gameData';
-import { getProfileStats, getStorageKey, loadSkills, loadStats, loadTheme } from './profileStorage';
+import {
+    getCorruptedBackupKey,
+    getProfileStats,
+    getStorageKey,
+    loadSkills,
+    loadStats,
+    loadTheme,
+} from './profileStorage';
 
 beforeEach(() => {
     localStorage.clear();
@@ -170,5 +177,45 @@ describe('profile storage compatibility', () => {
         localStorage.setItem('heroSkills_v23_p2', '{broken');
         expect(getProfileStats(2)).toBeNull();
         expect(warning).toHaveBeenCalledWith('Failed to parse profile stats:', expect.any(SyntaxError));
+    });
+});
+
+describe('backup of unreadable saves', () => {
+    it('keeps the raw content of a save that is not valid JSON', () => {
+        localStorage.setItem('heroSkills_v23_p2', '{broken');
+
+        expect(loadSkills(2).math.level).toBe(1);
+        expect(getCorruptedBackupKey(2)).toBe('heroSkills_v23_p2_corrupted_backup');
+        expect(localStorage.getItem('heroSkills_v23_p2_corrupted_backup')).toBe('{broken');
+        expect(console.warn).toHaveBeenCalledWith('Unreadable save kept in heroSkills_v23_p2_corrupted_backup.');
+    });
+
+    it('keeps the raw content of valid JSON without skill data', () => {
+        localStorage.setItem('heroSkills_v23_p3', JSON.stringify({ skills: 7 }));
+
+        expect(loadSkills(3).math.level).toBe(1);
+        expect(localStorage.getItem('heroSkills_v23_p3_corrupted_backup')).toBe('{"skills":7}');
+    });
+
+    it('never overwrites an existing backup', () => {
+        localStorage.setItem('heroSkills_v23_p1_corrupted_backup', 'first');
+        localStorage.setItem('heroSkills_v23_p1', '{second');
+
+        loadSkills(1);
+
+        expect(localStorage.getItem('heroSkills_v23_p1_corrupted_backup')).toBe('first');
+    });
+
+    it('still loads defaults when the backup cannot be written', () => {
+        const storage = {
+            getItem: (key) => (key === 'heroSkills_v23_p1' ? '{broken' : null),
+            setItem: () => {
+                throw new Error('quota exceeded');
+            },
+            removeItem: () => {},
+        };
+
+        expect(loadSkills(1, storage).math.level).toBe(1);
+        expect(console.warn).not.toHaveBeenCalledWith(expect.stringContaining('Unreadable save kept'));
     });
 });

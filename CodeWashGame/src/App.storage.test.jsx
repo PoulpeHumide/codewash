@@ -333,14 +333,16 @@ describe('profiles', () => {
 });
 
 describe('invalid stored data', () => {
-    it('QUIRK: a corrupted skills save is replaced by a fresh one, silently losing the old data', () => {
+    it('replaces a corrupted skills save with a fresh one and keeps a backup of the old data', () => {
         seed({ heroSkills_v23_p1: '{not json' });
 
         mount();
 
         expect(readSave(1).skills.reading).toMatchObject({ level: 1, xp: 0 });
+        expect(localStorage.getItem('heroSkills_v23_p1_corrupted_backup')).toBe('{not json');
         expect(warn.mock.calls.map((call) => call[0])).toEqual([
             'Failed to parse saved skills:',
+            'Unreadable save kept in heroSkills_v23_p1_corrupted_backup.',
             'Failed to parse theme:',
             'Failed to parse stats:',
         ]);
