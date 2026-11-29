@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import ReactDOM from 'react-dom';
-import { Save, X } from 'lucide-react';
+import { Save } from 'lucide-react';
+import BaseModal from './BaseModal';
+import MaskedInputSlots from './MaskedInputSlots';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 const ParentalVerificationModal = ({ isOpen, onClose, onVerified }) => {
+    const { t } = useTranslation();
     const [answer, setAnswer] = useState('');
     const [error, setError] = useState(false);
     const correctAnswer = 'FLOPPY DISK';
@@ -65,67 +68,56 @@ const ParentalVerificationModal = ({ isOpen, onClose, onVerified }) => {
         return inputIndex < answer.length;
     };
 
-    return ReactDOM.createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center">
-            <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleClose}></div>
-            <div className="relative bg-stone-900 border-4 border-blue-600 rounded-2xl p-8 max-w-md mx-4 shadow-2xl">
-                <button
-                    onClick={handleClose}
-                    className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
-                >
-                    <X size={24} />
-                </button>
-                <div className="flex flex-col items-center text-center">
-                    <div className="bg-blue-600/20 p-6 rounded-full mb-4 border-2 border-blue-600">
-                        <Save size={64} className="text-blue-400" />
-                    </div>
-                    <h2 className="text-2xl font-bold text-blue-400 uppercase tracking-wider mb-4">What is this?</h2>
-                    <form onSubmit={handleSubmit} className="w-full">
-                        <div className="relative w-full flex justify-center mb-4" onClick={handleSlotClick}>
-                            <input
-                                ref={inputRef}
-                                type="text"
-                                value={answer}
-                                onChange={handleInputChange}
-                                className="absolute inset-0 opacity-0 cursor-pointer"
-                                autoFocus
-                                maxLength={correctAnswerNoSpaces.length}
-                            />
-                            <div
-                                className={`flex gap-1 flex-wrap justify-center cursor-pointer ${error ? 'animate-shake' : ''}`}
-                            >
-                                {correctAnswer.split('').map((char, i) =>
-                                    char === ' ' ? (
-                                        <div key={i} className="w-4"></div>
-                                    ) : (
-                                        <div
-                                            key={i}
-                                            className={`w-7 h-9 border-b-4 flex items-center justify-center text-lg font-mono font-bold text-white bg-black/20 rounded-t ${
-                                                error
-                                                    ? 'border-red-500 bg-red-900/30'
-                                                    : isSlotFilled(i)
-                                                      ? 'border-green-500'
-                                                      : 'border-gray-600'
-                                            }`}
-                                        >
-                                            {getDisplayChar(i)}
-                                        </div>
-                                    ),
-                                )}
-                            </div>
-                        </div>
-                        {error && <p className="text-red-400 text-sm mb-4">Incorrect answer. Try again!</p>}
-                        <button
-                            type="submit"
-                            className="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 px-6 rounded-lg font-bold uppercase tracking-wider transition-all border-2 border-blue-400"
-                        >
-                            Submit
-                        </button>
-                    </form>
+    return (
+        <BaseModal zIndex="z-[60]" borderClassName="border-blue-600" onClose={handleClose} portal>
+            <div className="flex flex-col items-center text-center">
+                <div className="bg-blue-600/20 p-6 rounded-full mb-4 border-2 border-blue-600">
+                    <Save size={64} className="text-blue-400" />
                 </div>
+                <h2 className="text-2xl font-bold text-blue-400 uppercase tracking-wider mb-4">
+                    {t('parental.title')}
+                </h2>
+                <form onSubmit={handleSubmit} className="w-full">
+                    <MaskedInputSlots
+                        inputRef={inputRef}
+                        value={answer}
+                        onChange={handleInputChange}
+                        maxLength={correctAnswerNoSpaces.length}
+                        onSlotClick={handleSlotClick}
+                    >
+                        <div
+                            className={`flex gap-1 flex-wrap justify-center cursor-pointer ${error ? 'animate-shake' : ''}`}
+                        >
+                            {correctAnswer.split('').map((char, i) =>
+                                char === ' ' ? (
+                                    <div key={i} className="w-4"></div>
+                                ) : (
+                                    <div
+                                        key={i}
+                                        className={`w-7 h-9 border-b-4 flex items-center justify-center text-lg font-mono font-bold text-white bg-black/20 rounded-t ${
+                                            error
+                                                ? 'border-red-500 bg-red-900/30'
+                                                : isSlotFilled(i)
+                                                  ? 'border-green-500'
+                                                  : 'border-gray-600'
+                                        }`}
+                                    >
+                                        {getDisplayChar(i)}
+                                    </div>
+                                ),
+                            )}
+                        </div>
+                    </MaskedInputSlots>
+                    {error && <p className="text-red-400 text-sm mb-4">{t('parental.error')}</p>}
+                    <button
+                        type="submit"
+                        className="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 px-6 rounded-lg font-bold uppercase tracking-wider transition-all border-2 border-blue-400"
+                    >
+                        {t('parental.submit')}
+                    </button>
+                </form>
             </div>
-        </div>,
-        document.body,
+        </BaseModal>
     );
 };
 

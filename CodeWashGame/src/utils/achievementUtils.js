@@ -22,6 +22,11 @@ export const getDefaultStats = () => ({
     battlesThisSession: 0,
     loginDates: [],
     perfectMemoryGames: 0,
+    triviaGamesCompleted: 0,
+    triviaQuestionsAnswered: 0,
+    triviaCorrectAnswers: 0,
+    triviaBestStreak: 0,
+    triviaPerfectGames: 0,
     achievementsUnlocked: [],
 });
 

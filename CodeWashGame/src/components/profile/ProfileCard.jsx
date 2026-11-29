@@ -3,8 +3,10 @@ import { Pencil, Check, Heart, Crown } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
 import ParentalVerificationModal from '../ui/ParentalVerificationModal';
 import { THEMES_LIST, SKILL_DATA } from '../../constants/gameData';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent, onParentVerified }) => {
+    const { t } = useTranslation();
     const [isEditing, setIsEditing] = useState(false);
     const [tempName, setTempName] = useState(name);
     const [showParentalModal, setShowParentalModal] = useState(false);
@@ -48,7 +50,7 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
 
     const getProfileCardClasses = () => {
         const baseClasses =
-            'relative w-full h-[100px] rounded-xl overflow-hidden transition-all cursor-pointer group select-none';
+            'relative w-full h-[100px] rounded-xl overflow-hidden transition-[transform,opacity] duration-150 ease-out cursor-pointer group select-none';
         if (isCurrent) {
             const ringClass = isParent ? 'ring-rainbow' : 'ring-4 ring-yellow-400';
             return `${baseClasses} ${ringClass} z-10`; // No scale - this is the "full size"
@@ -85,7 +87,9 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                         {isParent ? (
                             <div className="flex flex-col items-center gap-1">
                                 <Crown className="fill-yellow-400 text-yellow-600" size={24} />
-                                <span className="text-[10px] text-yellow-400 font-bold uppercase">Parent</span>
+                                <span className="text-[10px] text-yellow-400 font-bold uppercase">
+                                    {t('profile.parent')}
+                                </span>
                             </div>
                         ) : (
                             <label
@@ -98,7 +102,9 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                                     onChange={handleParentCheckboxChange}
                                     className="w-4 h-4 accent-yellow-400 cursor-pointer"
                                 />
-                                <span className="text-[10px] text-slate-400 font-bold uppercase">Parent?</span>
+                                <span className="text-[10px] text-slate-400 font-bold uppercase">
+                                    {t('profile.parentQuestion')}
+                                </span>
                             </label>
                         )}
                     </div>
@@ -139,7 +145,9 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                                         className={`fill-red-600 text-red-800 ${isCurrent ? 'animate-pulse' : ''}`}
                                         size={24}
                                     />
-                                    <span className="text-lg text-slate-400 uppercase tracking-wider">LV.</span>
+                                    <span className="text-lg text-slate-400 uppercase tracking-wider">
+                                        {t('profile.levelShort')}
+                                    </span>
                                     <span className="text-2xl font-bold text-white leading-none">
                                         {stats ? stats.totalLevel : 0}
                                     </span>
@@ -160,7 +168,7 @@ const ProfileCard = ({ id, name, stats, isCurrent, onSwitch, onRename, isParent,
                     <div className="flex-1 flex flex-col min-w-0 pr-2">
                         <div className="flex justify-between items-center mb-1">
                             <span className="text-[10px] text-slate-300 font-bold uppercase tracking-wider drop-shadow-md pl-2">
-                                Skill Proficiency
+                                {t('profile.skillProficiency')}
                             </span>
                         </div>
                         <div className="flex-1 bg-black/50 rounded-lg border-2 border-white/10 inner-shadow p-0 overflow-hidden backdrop-blur-sm relative flex items-center">
