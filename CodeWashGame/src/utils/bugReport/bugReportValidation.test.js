@@ -26,12 +26,14 @@ describe('bug report validation', () => {
     it('accepts supported attachments and rejects unsafe types and oversized files', () => {
         const result = validateAttachments([
             file('screen.png', 'image/png', 1024),
+            file('screen.gif', 'image/gif', 128),
             file('notes.exe', 'application/octet-stream', 10),
             file('large.pdf', 'application/pdf', MAX_ATTACHMENT_SIZE + 1),
         ]);
 
         expect(result.files.map(({ name }) => name)).toEqual(['screen.png']);
         expect(result.errors).toEqual([
+            'screen.gif: this file type is not supported.',
             'notes.exe: this file type is not supported.',
             'large.pdf: files must be 5 MB or smaller.',
         ]);

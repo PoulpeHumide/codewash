@@ -11,6 +11,7 @@ describe('bug report collector', () => {
                 theme: 'minecraft',
                 platform: 'electron',
                 appVersion: '1.2.3',
+                currentProfile: 2,
                 gameState: {
                     skills,
                     stats: {
@@ -39,7 +40,7 @@ describe('bug report collector', () => {
             createdAt: '1970-01-01T00:00:01.234Z',
             recipient: 'bugs@example.test',
             description: 'A menu stopped responding',
-            metadata: { appVersion: '1.2.3', theme: 'minecraft', platform: 'electron' },
+            metadata: { appVersion: '1.2.3', theme: 'minecraft', platform: 'electron', profileId: 2 },
             gameState: {
                 skills: { reading: { level: 4, xp: 20 } },
                 stats: { totalMobsDefeated: 5 },
