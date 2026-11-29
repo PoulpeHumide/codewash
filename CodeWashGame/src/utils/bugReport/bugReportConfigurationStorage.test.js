@@ -95,6 +95,23 @@ describe('bug report configuration storage', () => {
         ).toThrow('Invalid bug report configuration');
     });
 
+    it('uses the injected translator for settings validation messages', () => {
+        const translate = (key) => `localized:${key}`;
+        expect(
+            validateBugReportConfiguration({ contact: 'invalid', endpoint: 'javascript:alert(1)' }, translate).errors,
+        ).toEqual([
+            'localized:settings.bug.validation.invalidContact',
+            'localized:settings.bug.validation.invalidEndpoint',
+        ]);
+        expect(() =>
+            saveBugReportConfiguration(
+                { contact: '', endpoint: 'javascript:alert(1)' },
+                createStorageAdapter(createMemoryStorage()),
+                translate,
+            ),
+        ).toThrow('localized:settings.bug.validation.invalidEndpoint');
+    });
+
     it('rejects non-string values and endpoints that cannot be parsed or exceed the limit', () => {
         expect(validateBugReportConfiguration({ contact: 42, endpoint: 42 }).errors).toEqual([
             'Enter a valid contact email address.',

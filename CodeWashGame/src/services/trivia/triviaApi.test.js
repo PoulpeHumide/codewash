@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { decodeHtmlEntities, fetchTriviaQuestions } from './triviaApi';
+import { decodeHtmlEntities, fetchTriviaQuestions, getOfflineMessageKey } from './triviaApi';
 
 const createQuestion = (overrides = {}) => ({
     category: 'Science &amp; Nature',
@@ -18,6 +18,23 @@ const createResponse = (payload, options = {}) => ({
 });
 
 describe('trivia API client', () => {
+    it('maps offline notices to localized dictionary keys with a safe generic fallback', () => {
+        expect(getOfflineMessageKey('Open Trivia DB rate limit reached.')).toBe('trivia.offline.rateLimit');
+        expect(getOfflineMessageKey('Open Trivia DB has no matching questions.')).toBe('trivia.offline.noQuestions');
+        expect(getOfflineMessageKey('Could not reach Open Trivia DB.')).toBe('trivia.offline.network');
+        expect(getOfflineMessageKey('Open Trivia DB is temporarily unavailable.')).toBe('trivia.offline.temporary');
+        expect(getOfflineMessageKey('Open Trivia DB returned an invalid response.')).toBe(
+            'trivia.offline.invalidResponse',
+        );
+        expect(getOfflineMessageKey('Open Trivia DB returned invalid questions.')).toBe(
+            'trivia.offline.invalidQuestions',
+        );
+        expect(getOfflineMessageKey('Open Trivia DB returned invalid data.')).toBe('trivia.offline.invalidData');
+        expect(getOfflineMessageKey('Open Trivia DB returned HTTP 503.')).toBe('trivia.offline.http');
+        expect(getOfflineMessageKey('Open Trivia DB is unavailable.')).toBe('trivia.offline.unavailable');
+        expect(getOfflineMessageKey('Unexpected offline state.')).toBe('trivia.offline.generic');
+    });
+
     it('decodes named and numeric HTML entities without changing unknown entities', () => {
         expect(decodeHtmlEntities('&quot;A&amp;B&#039; &#x1F600; &unknown;')).toBe('"A&B\' 😀 &unknown;');
         expect(decodeHtmlEntities('&#0; &#x110000; &#xD800;')).toBe('&#0; &#x110000; &#xD800;');
@@ -64,6 +81,7 @@ describe('trivia API client', () => {
 
         expect(result.source).toBe('offline');
         expect(result.message).toMatch(/rate limit/i);
+        expect(result.messageKey).toBe('trivia.offline.rateLimit');
         expect(result.questions).toHaveLength(1);
         expect(result.questions[0].answers).toHaveLength(4);
     });
@@ -121,6 +139,9 @@ describe('trivia API client', () => {
 
         expect(result.source).toBe('offline');
         expect(result.message).toMatch(message);
+        if (result.messageKey === 'trivia.offline.http') {
+            expect(result.messageParams.status).toBe(result.message.match(/HTTP ([\w-]+)/)?.[1]);
+        }
         expect(result.questions).toHaveLength(1);
     });
 
