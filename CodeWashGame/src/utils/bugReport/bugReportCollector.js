@@ -64,6 +64,7 @@ const normalizeReportInput = (input) => {
         theme: source.theme,
         platform: source.platform ?? 'browser',
         appVersion: source.appVersion ?? 'unknown',
+        currentProfile: source.currentProfile,
         gameState: source.gameState,
         logs: source.logs ?? [],
         includeGameState: source.includeGameState ?? false,
@@ -80,11 +81,15 @@ const normalizeReportOptions = (options) => {
     };
 };
 
-const buildMetadata = ({ appVersion, theme, platform }) => ({
-    appVersion: normalizedText(appVersion),
-    theme: normalizedText(theme),
-    platform: platform === 'electron' ? 'electron' : 'browser',
-});
+const buildMetadata = ({ appVersion, theme, platform, currentProfile }) => {
+    const metadata = {
+        appVersion: normalizedText(appVersion),
+        theme: normalizedText(theme),
+        platform: platform === 'electron' ? 'electron' : 'browser',
+    };
+    if ([1, 2, 3].includes(currentProfile)) metadata.profileId = currentProfile;
+    return metadata;
+};
 
 export const buildBugReport = (input, options) => {
     const data = normalizeReportInput(input);

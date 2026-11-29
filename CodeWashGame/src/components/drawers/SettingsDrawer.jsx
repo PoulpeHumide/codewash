@@ -1,6 +1,7 @@
 import React from 'react';
 import { Users, Music, Trash2, AlertTriangle } from 'lucide-react';
 import ProfileCard from '../profile/ProfileCard';
+import BugReportSettings from './BugReportSettings';
 
 const SettingsDrawer = ({
     isOpen,
@@ -95,6 +96,8 @@ const SettingsDrawer = ({
                                 />
                             </div>
                         </div>
+
+                        {isOpen && <BugReportSettings />}
                     </div>
                 </div>
             </div>

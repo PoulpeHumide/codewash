@@ -1,25 +1,50 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { buildBugReport, detectPlatform, sanitizeGameState } from '../../utils/bugReport/bugReportCollector';
-import { bugReportConfiguration, bugReportService } from '../../utils/bugReport/bugReportService';
+import {
+    bugReportConfiguration,
+    bugReportService,
+    createBugReportService,
+} from '../../utils/bugReport/bugReportService';
+import { loadBugReportConfiguration } from '../../utils/bugReport/bugReportConfigurationStorage';
+import { captureScreenshot, isScreenCaptureSupported } from '../../utils/bugReport/screenCapture';
 import { validateAttachments, validateDescription } from '../../utils/bugReport/bugReportValidation';
 import { getRecentDiagnostics } from '../../utils/diagnostics/diagnosticLog';
 
-const AttachmentFields = ({ attachments, attachmentError, onFiles, onRemove }) => (
+const AttachmentFields = ({
+    attachments,
+    attachmentError,
+    onFiles,
+    onRemove,
+    onCapture,
+    isCapturing,
+    screenCaptureSupported,
+}) => (
     <fieldset className="space-y-3 rounded-lg border border-stone-700 p-3">
         <legend className="px-1 font-semibold">Attachments</legend>
         <label className="block text-sm" htmlFor="bug-report-screenshots">
-            Screenshots (PNG, JPEG, GIF, or WebP)
+            Screenshots (PNG, JPEG, or WebP)
         </label>
         <input
             id="bug-report-screenshots"
             aria-label="Screenshots"
             type="file"
-            accept="image/png,image/jpeg,image/gif,image/webp"
+            accept="image/png,image/jpeg,image/webp"
             multiple
             onChange={onFiles}
             className="block w-full text-sm text-stone-300"
         />
+        <button
+            type="button"
+            onClick={onCapture}
+            disabled={!screenCaptureSupported || isCapturing}
+            className="rounded border border-stone-500 px-3 py-1 text-sm hover:bg-stone-700 disabled:opacity-50"
+        >
+            {isCapturing ? 'Capturing…' : 'Capture window or screen'}
+        </button>
+        {!screenCaptureSupported && (
+            <p className="text-xs text-stone-400">Screen capture is not available in this browser.</p>
+        )}
         <label className="block text-sm" htmlFor="bug-report-files">
             Additional files (PDF, JSON, CSV, or plain text)
         </label>
@@ -73,6 +98,9 @@ const ErrorLogPreview = ({ logs }) =>
         </details>
     ) : null;
 
+const getProfileLabel = (profileId) =>
+    [1, 2, 3].includes(profileId) ? `Profile slot ${profileId} (no name)` : 'Unknown';
+
 const ReportPreview = ({ description, configuration, context, includeGameState, gameState, includeLogs, logs }) => (
     <section
         aria-label="Report preview"
@@ -88,6 +116,9 @@ const ReportPreview = ({ description, configuration, context, includeGameState, 
         <p>
             <strong>App:</strong> {configuration.appVersion || 'unknown'} · {context.theme || 'unknown'} ·{' '}
             {context.platform || detectPlatform()}
+        </p>
+        <p>
+            <strong>Profile:</strong> {getProfileLabel(context.currentProfile)}
         </p>
         <p>
             <strong>Save data:</strong>{' '}
@@ -205,6 +236,9 @@ const ReportForm = ({
     attachmentError,
     onFiles,
     onRemove,
+    onCapture,
+    isCapturing,
+    screenCaptureSupported,
     includeGameState,
     setIncludeGameState,
     includeLogs,
@@ -227,6 +261,9 @@ const ReportForm = ({
             attachmentError={attachmentError}
             onFiles={onFiles}
             onRemove={onRemove}
+            onCapture={onCapture}
+            isCapturing={isCapturing}
+            screenCaptureSupported={screenCaptureSupported}
         />
         <DiagnosticsFields
             includeGameState={includeGameState}
@@ -253,14 +290,23 @@ const ReportForm = ({
     </form>
 );
 
-const resolveModalProps = (props) => ({
-    isOpen: props.isOpen,
-    onClose: props.onClose,
-    context: props.context || {},
-    configuration: props.configuration || bugReportConfiguration,
-    reportService: props.reportService || bugReportService,
-    diagnosticsProvider: props.diagnosticsProvider || getRecentDiagnostics,
-});
+const resolveModalProps = (props) => {
+    const configuration = props.configuration ?? loadBugReportConfiguration();
+    return {
+        isOpen: props.isOpen,
+        onClose: props.onClose,
+        context: props.context || {},
+        configuration,
+        reportService:
+            props.reportService ??
+            (configuration.endpoint === bugReportConfiguration.endpoint
+                ? bugReportService
+                : createBugReportService({ endpoint: configuration.endpoint })),
+        diagnosticsProvider: props.diagnosticsProvider || getRecentDiagnostics,
+        captureScreen: props.captureScreen || captureScreenshot,
+        screenCaptureSupported: props.screenCaptureSupported ?? isScreenCaptureSupported(),
+    };
+};
 
 const getPreviewData = ({ includeLogs, diagnosticsProvider, includeGameState, context }) => ({
     logs: includeLogs ? diagnosticsProvider(50) : [],
@@ -268,12 +314,22 @@ const getPreviewData = ({ includeLogs, diagnosticsProvider, includeGameState, co
 });
 
 const BugReportModal = (props) => {
-    const { isOpen, onClose, context, configuration, reportService, diagnosticsProvider } = resolveModalProps(props);
+    const {
+        isOpen,
+        onClose,
+        context,
+        configuration,
+        reportService,
+        diagnosticsProvider,
+        captureScreen,
+        screenCaptureSupported,
+    } = resolveModalProps(props);
     const [description, setDescription] = useState('');
     const [attachments, setAttachments] = useState([]);
     const [attachmentError, setAttachmentError] = useState('');
     const [includeGameState, setIncludeGameState] = useState(false);
     const [includeLogs, setIncludeLogs] = useState(false);
+    const [isCapturing, setIsCapturing] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submission, setSubmission] = useState(null);
     const descriptionValidation = validateDescription(description);
@@ -286,6 +342,7 @@ const BugReportModal = (props) => {
         setAttachmentError('');
         setIncludeGameState(false);
         setIncludeLogs(false);
+        setIsCapturing(false);
         setIsSubmitting(false);
         setSubmission(null);
         return undefined;
@@ -307,6 +364,23 @@ const BugReportModal = (props) => {
         event.currentTarget.value = '';
     };
 
+    const handleCapture = async () => {
+        setIsCapturing(true);
+        setAttachmentError('');
+        try {
+            const screenshot = await captureScreen();
+            const result = validateAttachments([...attachments, screenshot]);
+            setAttachments(result.files);
+            setAttachmentError(result.errors.join(' '));
+        } catch (error) {
+            setAttachmentError(
+                error instanceof Error ? `Screen capture failed: ${error.message}` : 'Screen capture failed.',
+            );
+        } finally {
+            setIsCapturing(false);
+        }
+    };
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         if (descriptionValidation.error) {
@@ -323,6 +397,7 @@ const BugReportModal = (props) => {
                 theme: context.theme,
                 platform: context.platform || detectPlatform(),
                 appVersion: configuration.appVersion,
+                currentProfile: context.currentProfile,
                 gameState: context.gameState,
                 logs: includeLogs ? diagnosticsProvider(50) : [],
                 includeGameState,
@@ -382,6 +457,9 @@ const BugReportModal = (props) => {
                     attachmentError={attachmentError}
                     onFiles={handleFiles}
                     onRemove={(index) => setAttachments(attachments.filter((_, itemIndex) => itemIndex !== index))}
+                    onCapture={handleCapture}
+                    isCapturing={isCapturing}
+                    screenCaptureSupported={screenCaptureSupported}
                     includeGameState={includeGameState}
                     setIncludeGameState={setIncludeGameState}
                     includeLogs={includeLogs}

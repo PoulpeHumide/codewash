@@ -424,7 +424,7 @@ const App = ({ clock = systemClock, random = systemRandom, timers = systemTimers
         handleParentVerified,
         skills,
         stats,
-        bugReportContext: { theme: activeTheme, gameState: { skills, stats } },
+        bugReportContext: { theme: activeTheme, currentProfile, gameState: { skills, stats } },
         battlingSkillId,
         endBattle,
         currentThemeData,

@@ -6,7 +6,6 @@ export const MAX_DESCRIPTION_LENGTH = 2000;
 const ALLOWED_ATTACHMENT_TYPES = new Set([
     'image/png',
     'image/jpeg',
-    'image/gif',
     'image/webp',
     'application/pdf',
     'application/json',
