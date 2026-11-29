@@ -3,6 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-03-05
 
+The standalone-progression decision in this ADR is superseded by [ADR-013](./ADR-013-centralize-game-registration-and-trivia-progression.md).
+
 ## Context
 
 The game has six tracked skills whose identifiers are used by profile storage, combat progression, levels, and achievements. The Trivia assignment introduces a new game before the follow-up _New game+_ work, which will decide how it participates in those shared systems. Registering Trivia as a skill now could leave consumers without skill configuration, level data, or achievement rules.

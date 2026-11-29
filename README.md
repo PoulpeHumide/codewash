@@ -6,6 +6,7 @@ Jeu éducatif (lecture, écriture, calcul, mémoire, motifs, rangement) dévelop
 | -------------------------- | ------------------------------------------------------------------- |
 | `CodeWashGame/`            | Application (code source reçu, tag `v0-original`)                   |
 | `docs/DEBT.md`             | Registre de dette technique, mesures de référence et plan d'attaque |
+| `docs/ADDING_A_GAME.md`    | Guide de développement pour enregistrer un mini-jeu                 |
 | `docs/NormeDeCommit.md`    | Conventions de commit et de workflow Git                            |
 | `.github/workflows/ci.yml` | Pipeline qualité exécuté sur chaque PR                              |
 
@@ -57,7 +58,16 @@ Un endpoint doit accepter une requête `POST` `multipart/form-data` avec le cham
 
 ## Mini-jeu Trivia
 
-L'icône cerveau en bas de l'écran ouvre une partie de questions à choix multiples. Avec une connexion Internet, le jeu récupère des questions publiques auprès d'Open Trivia DB; en cas d'indisponibilité ou de limitation de l'API, il utilise automatiquement son jeu de questions local. Le jeu ne transmet aucune donnée de profil et reste indépendant des sauvegardes, niveaux et succès jusqu'à la mission _New game+_. Les réponses sont accessibles à la souris ou avec les touches `1` à `4`, puis `Entrée` pour continuer.
+Le jeu de questions à choix multiples est accessible depuis l'icône cerveau ou la carte Trivia du carrousel. Il récupère les questions publiques auprès d'Open Trivia DB, adapte leur difficulté à la progression, et utilise un jeu local de secours hors ligne. Les parties terminées accordent de l'XP selon le score, contribuent aux niveaux/statistiques du profil et peuvent débloquer des succès et effets cosmétiques équipables. Les profils existants sont hydratés automatiquement. Les réponses sont accessibles à la souris ou avec les touches `1` à `4`, puis `Entrée` pour continuer.
+
+Pour déclarer un nouveau jeu, consulter le [guide d'ajout d'un mini-jeu](docs/ADDING_A_GAME.md) et l'[ADR-013](docs/adr/ADR-013-centralize-game-registration-and-trivia-progression.md).
+
+## Fonctionnalités livrées
+
+- Six jeux de compétence d'origine avec niveaux, difficulté, XP, badges et sauvegardes de profils.
+- Mini-jeu Trivia en ligne et hors ligne, avec progression persistante, succès et récompenses cosmétiques.
+- Signalement de bogues configurable avec aperçu des données, collecte optionnelle et transports injectables.
+- Écran de démarrage, chargement différé des panneaux et mesures de performance documentées.
 
 ## Tester et mesurer
 
