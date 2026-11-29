@@ -199,6 +199,56 @@ export const getReadingWord = (difficulty, random = systemRandom) => {
 
 // ===== Math Problem Generation =====
 
+const generateStandardMathProblem = (config, random) => {
+    const operations = config.operations || ['+'];
+    const [minVal, maxVal] = config.range || [1, 9];
+    const operation = operations[Math.floor(random() * operations.length)];
+
+    let a, b, question, answer;
+
+    switch (operation) {
+        case '+':
+            a = Math.floor(random() * (maxVal - minVal + 1)) + minVal;
+            b = Math.floor(random() * (maxVal - minVal + 1)) + minVal;
+            question = `${a} + ${b} = ?`;
+            answer = (a + b).toString();
+            break;
+        case '-':
+            a = Math.floor(random() * (maxVal - minVal + 1)) + minVal;
+            b = Math.floor(random() * (maxVal - minVal + 1)) + minVal;
+            // Keep subtraction results non-negative by ordering the operands.
+            if (a < b) [a, b] = [b, a];
+            question = `${a} - ${b} = ?`;
+            answer = (a - b).toString();
+            break;
+        case '*': {
+            const [multMin, multMax] = config.multiplyRange || [1, 12];
+            a = Math.floor(random() * (multMax - multMin + 1)) + multMin;
+            b = Math.floor(random() * (multMax - multMin + 1)) + multMin;
+            question = `${a} × ${b} = ?`;
+            answer = (a * b).toString();
+            break;
+        }
+        case '/': {
+            // Ensure clean division
+            const [divMin, divMax] = config.divisionRange || [1, 12];
+            b = Math.floor(random() * (divMax - divMin + 1)) + divMin;
+            const quotient = Math.floor(random() * 10) + 1;
+            a = b * quotient;
+            question = `${a} ÷ ${b} = ?`;
+            answer = quotient.toString();
+            break;
+        }
+        default:
+            a = Math.floor(random() * 9) + 1;
+            b = Math.floor(random() * 9) + 1;
+            question = `${a} + ${b} = ?`;
+            answer = (a + b).toString();
+    }
+
+    return { type: 'math', question, answer };
+};
+
 // Generate a math problem based on difficulty tier
 export const generateMathProblem = (difficulty, random = systemRandom) => {
     const config = DIFFICULTY_CONTENT.math[difficulty] || DIFFICULTY_CONTENT.math[1];
@@ -257,52 +307,7 @@ export const generateMathProblem = (difficulty, random = systemRandom) => {
     }
 
     // Difficulties 1-5: Standard operations
-    const operations = config.operations || ['+'];
-    const [minVal, maxVal] = config.range || [1, 9];
-    const operation = operations[Math.floor(random() * operations.length)];
-
-    let a, b, question, answer;
-
-    switch (operation) {
-        case '+':
-            a = Math.floor(random() * (maxVal - minVal + 1)) + minVal;
-            b = Math.floor(random() * (maxVal - minVal + 1)) + minVal;
-            question = `${a} + ${b} = ?`;
-            answer = (a + b).toString();
-            break;
-        case '-':
-            // Ensure positive result
-            a = Math.floor(random() * (maxVal - minVal + 1)) + minVal;
-            b = Math.floor(random() * a) + 1; // b is always less than or equal to a
-            question = `${a} - ${b} = ?`;
-            answer = (a - b).toString();
-            break;
-        case '*': {
-            const [multMin, multMax] = config.multiplyRange || [1, 12];
-            a = Math.floor(random() * (multMax - multMin + 1)) + multMin;
-            b = Math.floor(random() * (multMax - multMin + 1)) + multMin;
-            question = `${a} × ${b} = ?`;
-            answer = (a * b).toString();
-            break;
-        }
-        case '/': {
-            // Ensure clean division
-            const [divMin, divMax] = config.divisionRange || [1, 12];
-            b = Math.floor(random() * (divMax - divMin + 1)) + divMin;
-            const quotient = Math.floor(random() * 10) + 1;
-            a = b * quotient;
-            question = `${a} ÷ ${b} = ?`;
-            answer = quotient.toString();
-            break;
-        }
-        default:
-            a = Math.floor(random() * 9) + 1;
-            b = Math.floor(random() * 9) + 1;
-            question = `${a} + ${b} = ?`;
-            answer = (a + b).toString();
-    }
-
-    return { type: 'math', question, answer };
+    return generateStandardMathProblem(config, random);
 };
 
 // ===== Writing/Spelling Item Selection =====
