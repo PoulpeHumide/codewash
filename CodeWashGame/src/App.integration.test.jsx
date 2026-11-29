@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { cleanup, fireEvent, render, screen, within, act, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, within, act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { getReadingWord } from './utils/gameUtils';
+
+// These tests mount the whole game, including its lazily loaded panels. Alone they
+// take up to ~2 s each, but on a loaded machine or a 2-core CI runner they exceeded
+// the 5 s test timeout and the 1 s findBy timeout (intermittent failures). Unit
+// tests keep the default timeouts.
+vi.setConfig({ testTimeout: 20000 });
+configure({ asyncUtilTimeout: 5000 });
 
 const sound = vi.hoisted(() => {
     const play = vi.fn();
