@@ -110,11 +110,9 @@ describe('first launch (empty storage)', () => {
         });
     });
 
-    it('QUIRK: logs two parse warnings on a normal first launch', () => {
-        // loadTheme and loadStats call JSON.parse(null) and rely on the catch.
+    it('logs no warning on a normal first launch (DEBT-04: missing keys are not parsed)', () => {
         mount();
-        const messages = warn.mock.calls.map((call) => call[0]);
-        expect(messages).toEqual(['Failed to parse theme:', 'Failed to parse stats:']);
+        expect(warn).not.toHaveBeenCalled();
     });
 });
 
@@ -323,13 +321,14 @@ describe('profiles', () => {
         expect(localStorage.getItem('borderColor_p1')).toBe('#00FF00');
     });
 
-    it('QUIRK: a non-numeric currentProfile_v1 saves under heroSkills_v23_pNaN', () => {
+    it('falls back to profile 1 when currentProfile_v1 is not a valid profile (DEBT-04)', () => {
         seed({ currentProfile_v1: 'abc' });
 
         mount();
 
-        expect(localStorage.getItem('heroSkills_v23_pNaN')).not.toBeNull();
-        expect(localStorage.getItem('currentProfile_v1')).toBe('NaN');
+        expect(localStorage.getItem('heroSkills_v23_pNaN')).toBeNull();
+        expect(readSave(1)).not.toBeNull();
+        expect(warn.mock.calls.map((call) => call[0])).toContain('Invalid current profile; using profile 1.');
     });
 });
 
@@ -356,14 +355,13 @@ describe('invalid stored data', () => {
         expect(readSave(1).skills.reading).toMatchObject({ level: 1 });
     });
 
-    it.each(['heroProfileNames_v1', 'heroParentStatus_v1'])(
-        'QUIRK (DEBT-04): a corrupted %s prevents the app from starting',
-        (key) => {
-            seed({ [key]: '{not json' });
-            // React reports the render error to the console before rethrowing it.
-            vi.spyOn(console, 'error').mockImplementation(() => {});
+    it.each([
+        ['heroProfileNames_v1', 'Failed to parse profile names:'],
+        ['heroParentStatus_v1', 'Failed to parse parent status:'],
+    ])('starts with defaults when %s is corrupted (DEBT-04)', (key, message) => {
+        seed({ [key]: '{not json' });
 
-            expect(mount).toThrow(SyntaxError);
-        },
-    );
+        expect(mount).not.toThrow();
+        expect(warn.mock.calls.map((call) => call[0])).toContain(message);
+    });
 });

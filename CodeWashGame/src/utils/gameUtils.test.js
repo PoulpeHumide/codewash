@@ -1,7 +1,4 @@
 // Characterization tests for src/utils/gameUtils.js (DEBT-01).
-// They freeze the behavior of the original code as received (tag v0-original),
-// including its quirks: a failing test here means behavior changed, not that
-// the original behavior was "right". Quirks are flagged with "QUIRK" comments.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     calculateDamage,
@@ -23,6 +20,7 @@ import {
 } from './gameUtils';
 import {
     BOSS_MOBS,
+    DIFFICULTY_CONTENT,
     FRIENDLY_MOBS,
     FUNNY_LONG_WORDS,
     HOSTILE_MOBS,
@@ -119,6 +117,18 @@ describe('random mob pickers', () => {
         expect(getRandomBoss()).toBe(Object.keys(BOSS_MOBS)[0]);
     });
 
+    it('uses an injected random source without consulting Math.random', () => {
+        const random = vi.fn(() => 0);
+        const mathRandom = vi.spyOn(Math, 'random').mockImplementation(() => {
+            throw new Error('global randomness should not be used');
+        });
+
+        expect(getRandomMob(null, random)).toBe(Object.keys(HOSTILE_MOBS)[0]);
+        expect(generateMathProblem(1, random).type).toBe('math');
+        expect(random).toHaveBeenCalled();
+        expect(mathRandom).not.toHaveBeenCalled();
+    });
+
     it('never returns the excluded hostile mob', () => {
         const [first, second] = Object.keys(HOSTILE_MOBS);
         mockRandom(0);
@@ -202,28 +212,52 @@ describe('generateMathProblem', () => {
         expect(generateMathProblem(5)).toEqual({ type: 'math', question: '60 ÷ 10 = ?', answer: '6' });
     });
 
-    it('never asks a subtraction with a negative answer (DEBT-09)', () => {
+    it('falls back to addition when the configured operation is unsupported', () => {
+        const config = DIFFICULTY_CONTENT.math[3];
+        const originalOperations = config.operations;
+        config.operations = ['unsupported'];
+
+        try {
+            expect(generateMathProblem(3, () => 0)).toEqual({
+                type: 'math',
+                question: '1 + 1 = ?',
+                answer: '2',
+            });
+        } finally {
+            config.operations = originalOperations;
+        }
+    });
+
+    it('keeps subtraction operands ordered at random boundaries for all subtraction levels', () => {
+        const subtractionOperationRoll = { 3: 0.5, 4: 0.34, 5: 0.26 };
+        const boundaryRolls = [0, 0.5, 0.999999];
+
         for (let difficulty = 3; difficulty <= 5; difficulty++) {
-            for (let i = 0; i < 300; i++) {
-                const { question, answer } = generateMathProblem(difficulty);
-                if (question.includes(' - ')) expect(Number(answer)).toBeGreaterThanOrEqual(0);
+            for (const leftRoll of boundaryRolls) {
+                for (const rightRoll of boundaryRolls) {
+                    const randomValues = [subtractionOperationRoll[difficulty], leftRoll, rightRoll];
+                    const random = vi.fn(() => randomValues.shift());
+                    const problem = generateMathProblem(difficulty, random);
+                    const [, left, right] = problem.question.match(/^(\d+) - (\d+) = \?$/) || [];
+
+                    expect(left).toBeDefined();
+                    expect(Number(left)).toBeGreaterThanOrEqual(Number(right));
+                    expect(Number(problem.answer)).toBeGreaterThanOrEqual(0);
+                    expect(problem.answer).toBe(evaluateQuestion(problem.question));
+                }
             }
         }
     });
 
-    it('asks 0 - 0 when the first operand of a subtraction is 0 (DEBT-09)', () => {
-        // Was "0 - 1 = ?" with answer -1 in the original code.
-        mockRandom(0.5, 0, 0);
-        expect(generateMathProblem(3)).toEqual({ type: 'math', question: '0 - 0 = ?', answer: '0' });
-    });
+    it('keeps answers non-negative at random boundaries for every difficulty', () => {
+        for (let difficulty = 1; difficulty <= 7; difficulty++) {
+            for (const boundaryRoll of [0, 0.5, 0.999999]) {
+                const problem = generateMathProblem(difficulty, () => boundaryRoll);
 
-    it('keeps the second operand of a subtraction in [1, a] when a > 0', () => {
-        // a = floor(0.99 * 21) = 20; b = floor(0.99 * 20) + 1 = 20, then b = floor(0 * 20) + 1 = 1
-        mockRandom(0.5, 0.99, 0.99);
-        expect(generateMathProblem(3)).toEqual({ type: 'math', question: '20 - 20 = ?', answer: '0' });
-        vi.restoreAllMocks();
-        mockRandom(0.5, 0.99, 0);
-        expect(generateMathProblem(3)).toEqual({ type: 'math', question: '20 - 1 = ?', answer: '19' });
+                expect(Number(problem.answer)).toBeGreaterThanOrEqual(0);
+                expect(problem.answer).toBe(evaluateQuestion(problem.question));
+            }
+        }
     });
 
     it('has a correct answer for every hardcoded order-of-operations problem (difficulty 6)', () => {

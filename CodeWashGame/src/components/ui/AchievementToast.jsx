@@ -1,26 +1,27 @@
 import React from 'react';
 import { Trophy } from 'lucide-react';
 import { ACHIEVEMENTS, TIER_COLORS, TIER_NAMES } from '../../constants/achievements';
+import { useTranslation } from '../../i18n/useTranslation.js';
 
 /**
  * AchievementToast Component
  * Displays a celebratory toast when an achievement is unlocked
  */
 const AchievementToast = ({ achievementId, tierIndex = null }) => {
+    const { t } = useTranslation();
     const achievement = ACHIEVEMENTS[achievementId];
 
     if (!achievement) return null;
 
     // Determine display values
-    let displayName = achievement.name;
+    let displayName = t(`achievement.${achievement.id}.name`);
     let tierColor = null;
     let tierName = null;
 
     if (achievement.isTiered && tierIndex !== null && tierIndex >= 0) {
-        const tier = achievement.tiers[tierIndex];
-        displayName = tier.tierName;
+        displayName = t(`achievement.tier.${achievement.id}.${tierIndex}`);
         tierColor = TIER_COLORS[tierIndex + 1];
-        tierName = TIER_NAMES[tierIndex];
+        tierName = t('achievement.legendaryTier.' + TIER_NAMES[tierIndex].toLowerCase());
     }
 
     const Icon = achievement.icon;
@@ -51,10 +52,14 @@ const AchievementToast = ({ achievementId, tierIndex = null }) => {
                     {/* Text */}
                     <div className="text-left">
                         <h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1 uppercase tracking-wide">
-                            ACHIEVEMENT UNLOCKED!
+                            {t('overlay.achievementUnlocked')}
                         </h2>
                         <p className="text-white text-lg font-bold">{displayName}</p>
-                        {tierName && <p className="text-stone-400 text-sm mt-1">{tierName} Tier</p>}
+                        {tierName && (
+                            <p className="text-stone-400 text-sm mt-1">
+                                {t('achievement.tierLabel', { tier: tierName })}
+                            </p>
+                        )}
                     </div>
                 </div>
 
