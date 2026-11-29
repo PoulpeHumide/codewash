@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getDefaultStats } from './achievementUtils';
+import { getDefaultStats, isAchievementUnlocked } from './achievementUtils';
+import { SKILL_DATA } from '../constants/gameData';
 import { getProfileStats, getStorageKey, loadSkills, loadStats, loadTheme } from './profileStorage';
 
 beforeEach(() => {
@@ -29,6 +30,20 @@ describe('profile storage compatibility', () => {
         });
         expect(skills.memory.memoryMob).toBeTruthy();
         expect(skills.patterns.patternMob).toBeTruthy();
+    });
+
+    it('keeps standalone Trivia out of saved levels and tracked achievements', () => {
+        const skills = loadSkills(1);
+        const trackedSkillIds = SKILL_DATA.map(({ id }) => id);
+
+        expect(Object.keys(skills)).toEqual(trackedSkillIds);
+        expect(getProfileStats(1, skills).totalLevel).toBe(trackedSkillIds.length);
+        expect(isAchievementUnlocked('level_up', getDefaultStats(), skills)).toBe(false);
+        expect(isAchievementUnlocked('combined_levels', getDefaultStats(), skills)).toBe(false);
+        expect(isAchievementUnlocked('skill_mastery', getDefaultStats(), skills)).toBe(false);
+
+        localStorage.setItem(getStorageKey(1), JSON.stringify({ skills, theme: 'minecraft' }));
+        expect(Object.keys(loadSkills(1))).toEqual(trackedSkillIds);
     });
 
     it('migrates incomplete and legacy saves while preserving valid values', () => {

@@ -59,6 +59,16 @@ describe('unlock checks', () => {
     it('treats unknown achievements as locked', () => {
         expect(isAchievementUnlocked('does_not_exist', {}, {})).toBe(false);
     });
+
+    it('keeps tracked progression checks safe without a Trivia skill or achievement', () => {
+        const stats = getDefaultStats();
+        const skills = skillsAt(1, 1, 1, 1, 1, 1);
+
+        expect(isAchievementUnlocked('level_up', stats, skills)).toBe(false);
+        expect(isAchievementUnlocked('combined_levels', stats, skills)).toBe(false);
+        expect(isAchievementUnlocked('skill_mastery', stats, skills)).toBe(false);
+        expect(getNewlyUnlockedAchievements(stats, stats, skills, skills)).toEqual([]);
+    });
 });
 
 describe('tiers', () => {
