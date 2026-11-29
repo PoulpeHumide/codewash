@@ -18,6 +18,17 @@ const readSavedProfile = (profileId, storage) => {
     return saved;
 };
 
+export const getCorruptedBackupKey = (profileId) => `${getStorageKey(profileId)}_corrupted_backup`;
+
+// A save that cannot be read is replaced by a fresh profile on the next write.
+// Keep its raw content first so that progress can be recovered by hand
+// (see docs/RUNBOOK.md). An existing backup is never overwritten.
+const backupCorruptedSave = (profileId, saved, adapter) => {
+    const backupKey = getCorruptedBackupKey(profileId);
+    if (adapter.getItem(backupKey) !== null) return;
+    if (adapter.setItem(backupKey, saved)) console.warn(`Unreadable save kept in ${backupKey}.`);
+};
+
 const createSpecialSkillMobs = (skill) => ({
     memoryMob: skill.id === 'memory' ? getRandomFriendlyMob() : null,
     patternMob: skill.id === 'patterns' ? getRandomMob(null) : null,
@@ -120,10 +131,14 @@ export const loadSkills = (profileId, storage = browserStorage) => {
     const saved = readSavedProfile(profileId, adapter);
     if (saved) {
         const parsed = adapter.parseJSON(saved, INVALID_SAVED_PROFILE, 'Failed to parse saved skills:');
-        if (parsed === INVALID_SAVED_PROFILE) return initial;
+        if (parsed === INVALID_SAVED_PROFILE) {
+            backupCorruptedSave(profileId, saved, adapter);
+            return initial;
+        }
         const data = getSavedSkillsData(parsed);
         if (!data) {
             console.warn('Invalid saved skills; using defaults.');
+            backupCorruptedSave(profileId, saved, adapter);
             return initial;
         }
         Object.keys(data).forEach((key) => {
