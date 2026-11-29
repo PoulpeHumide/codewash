@@ -2,13 +2,19 @@
 
 Jeu éducatif (lecture, écriture, calcul, mémoire, motifs, rangement) développé en **React 19 + Vite** et empaqueté pour Windows avec **Electron**. Ce dépôt contient la reprise du projet selon le protocole Code Wash : tests de caractérisation, CI, refactorings par petites étapes, documentation de transmission.
 
-| Où                         | Quoi                                                                |
-| -------------------------- | ------------------------------------------------------------------- |
-| `CodeWashGame/`            | Application (code source reçu, tag `v0-original`)                   |
-| `docs/DEBT.md`             | Registre de dette technique, mesures de référence et plan d'attaque |
-| `docs/ADDING_A_GAME.md`    | Guide de développement pour enregistrer un mini-jeu                 |
-| `docs/NormeDeCommit.md`    | Conventions de commit et de workflow Git                            |
-| `.github/workflows/ci.yml` | Pipeline qualité exécuté sur chaque PR                              |
+| Où                          | Quoi                                                                |
+| --------------------------- | ------------------------------------------------------------------- |
+| `CodeWashGame/`             | Application (code source reçu, tag `v0-original`)                   |
+| `docs/DEBT.md`              | Registre de dette technique, mesures de référence et plan d'attaque |
+| `docs/ARCHITECTURE.md`      | Architecture actuelle, emplacement de l'état, démo en 5 minutes     |
+| `docs/RUNBOOK.md`           | Que faire en cas de panne pendant une journée de classe             |
+| `docs/adr/`                 | Décisions d'architecture (ADR-001 à ADR-014)                        |
+| `CHANGELOG.md`              | Ce qui a changé entre la version reçue et la version livrée         |
+| `docs/PERFORMANCE.md`       | Mesures de démarrage et de rendu avant/après                        |
+| `docs/ADDING_A_GAME.md`     | Guide de développement pour enregistrer un mini-jeu                 |
+| `docs/ADDING_A_LANGUAGE.md` | Guide pour ajouter une langue                                       |
+| `docs/NormeDeCommit.md`     | Conventions de commit et de workflow Git                            |
+| `.github/workflows/ci.yml`  | Pipeline qualité exécuté sur chaque PR                              |
 
 ## Prérequis
 
@@ -64,7 +70,7 @@ Pour déclarer un nouveau jeu, consulter le [guide d'ajout d'un mini-jeu](docs/A
 
 ## Langues
 
-L'interface est disponible en anglais et en espagnol. L'anglais reste la langue initiale; le sélecteur de langue se trouve dans le menu des succès et mémorise le choix sur l'appareil. Les questions de Trivia fournies par l'API et celles de secours restent en anglais, car la validation des réponses repose sur ce contenu; les libellés, instructions et messages de l'application suivent la langue choisie. Pour ajouter une locale sans modifier les composants, suivre le [guide d'ajout d'une langue](docs/ADDING_A_LANGUAGE.md) et consulter l'[ADR-014](docs/adr/ADR-014-add-extensible-i18n-with-spanish.md).
+L'interface est disponible en anglais et en espagnol. L'anglais reste la langue initiale; le bouton de langue (icône de traduction, en bas à droite de l'écran principal, à côté du Trivia) ouvre la liste des langues; le même sélecteur est aussi dans le menu des succès. Le choix est mémorisé sur l'appareil. Les questions de Trivia fournies par l'API et celles de secours restent en anglais, car la validation des réponses repose sur ce contenu; les libellés, instructions et messages de l'application suivent la langue choisie. Pour ajouter une locale sans modifier les composants, suivre le [guide d'ajout d'une langue](docs/ADDING_A_LANGUAGE.md) et consulter l'[ADR-014](docs/adr/ADR-014-add-extensible-i18n-with-spanish.md).
 
 ## Fonctionnalités livrées
 
@@ -100,7 +106,7 @@ Les mesures de bundle, de démarrage, de rendu et d'animations avant/après sont
 
 `.github/workflows/ci.yml` s'exécute sur chaque pull request et sur les pushs vers `main` : npm 11.4.2 → `npm ci` → lint → formatage → tests avec seuils de couverture → build → rapport de complexité. `develop` n'est pas une branche distante recensée. Le workflow de packaging Windows est `.github/workflows/build-exe.yml` (push vers `main` ou lancement manuel); son ancien emplacement sous `CodeWashGame/.github/workflows/` n'était pas reconnu par GitHub Actions. Le résumé de couverture apparaît dans l'onglet _Summary_ du run et le rapport complet est téléchargeable en artefact.
 
-La branche `main` est signalée comme protégée par GitHub. Vérifiez néanmoins manuellement dans **Settings > Branches > Branch protection rules** que le check `quality-gate` est sélectionné comme requis : l'API consultée confirme la protection, mais ne permet pas de confirmer la liste des checks obligatoires. Tant que ce réglage n'est pas vérifié, un job rouge ne garantit pas à lui seul le blocage du merge.
+La branche `main` est protégée (vérifié par l'API GitHub le 29/11/2026) : le check `quality-gate` est obligatoire, la branche doit être à jour avant le merge, les règles s'appliquent aussi aux administrateurs et le force-push est interdit. Un job rouge bloque donc le merge.
 
 Le style du code est fixé par `CodeWashGame/.prettierrc.json`. Le commit de reformatage global est listé dans `.git-blame-ignore-revs` : lancer une fois `git config blame.ignoreRevsFile .git-blame-ignore-revs` pour que `git blame` l'ignore en local (GitHub le fait déjà).
 
